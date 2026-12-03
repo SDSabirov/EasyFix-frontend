@@ -384,22 +384,24 @@ export const monogram = {
     // Wider than the other headlines, so "Expert GE Monogram" stays on one line on desktop.
     titleWidth: 'lg:max-w-[10.3em]',
     text: 'Locally owned, with experienced technicians who specialize in GE Monogram appliances. Enjoy same-day service and repairs done right with genuine OEM parts for GE Monogram appliances.',
-    // Upright picture of a built-in refrigerator.
+    // Upright picture of a GE Monogram range under a brass hood; from xl up it sits further
+    // left than the refrigerators, so the whole range shows beside the form.
     image: photo('monogram/hero'),
     imageWidth: 1000,
     imageHeight: 1241,
-    imageClass: FRIDGE,
+    imageClass: 'object-[center_22%] md:object-[center_30%] lg:max-xl:object-top xl:ml-[2%] xl:![mask-image:linear-gradient(to_right,transparent,black_12%,black_70%,transparent_84%)]',
   },
 
   trustPoints: trustPoints('Skilled in GE Monogram repair and diagnostics'),
 
   services: {
     title: 'GE Monogram Appliance Repair Services',
+    // cutout: a product shot on a transparent background, shown whole on the card's panel.
     items: [
-      { label: 'GE Monogram Refrigerators', image: photo('monogram/refrigerator'), art: 'refrigerator', brand: 'GE Monogram', type: 'Refrigerator' },
-      { label: 'GE Monogram Ranges', image: photo('monogram/range'), art: 'range', brand: 'GE Monogram', type: 'Range' },
-      { label: 'GE Monogram Ovens', image: photo('monogram/oven'), art: 'oven', brand: 'GE Monogram', type: 'Oven' },
-      { label: 'GE Monogram Cooktops', image: photo('monogram/cooktop'), art: 'cooktop', brand: 'GE Monogram', type: 'Cooktop' },
+      { label: 'GE Monogram Refrigerators', image: photo('monogram/refrigerator'), cutout: true, art: 'refrigerator', brand: 'GE Monogram', type: 'Refrigerator' },
+      { label: 'GE Monogram Ranges', image: photo('monogram/range'), cutout: true, art: 'range', brand: 'GE Monogram', type: 'Range' },
+      { label: 'GE Monogram Ovens', image: photo('monogram/oven'), cutout: true, art: 'oven', brand: 'GE Monogram', type: 'Oven' },
+      { label: 'GE Monogram Cooktops', image: photo('monogram/cooktop'), cutout: true, art: 'cooktop', brand: 'GE Monogram', type: 'Cooktop' },
       { label: 'GE Monogram Dishwashers', image: photo('monogram/dishwasher'), art: 'dishwasher', brand: 'GE Monogram', type: 'Dishwasher' },
       { label: 'GE Monogram Ventilation', image: photo('monogram/ventilation'), art: 'hood', brand: 'GE Monogram', type: 'Hood' },
       { label: 'GE Monogram Wine Reserve', image: photo('monogram/wine-reserve'), art: 'wine', brand: 'GE Monogram', type: 'Wine Cooler' },
