@@ -118,8 +118,8 @@ export const subzero = {
     text: 'Specializing in Sub-Zero refrigerators and Wolf cooking appliances, our experienced Bay Area technicians provide expert repairs using genuine OEM parts.',
     // Upright picture of a built-in refrigerator.
     image: photo('sub-zero-wolf/hero'),
-    imageWidth: 928,
-    imageHeight: 1152,
+    imageWidth: 842,
+    imageHeight: 1045,
     imageClass: FRIDGE,
   },
 
@@ -127,14 +127,15 @@ export const subzero = {
 
   services: {
     title: 'Same-Day Sub-Zero and Wolf Repair Services',
+    // cutout: a product shot on a transparent background, shown whole on the card's panel.
     items: [
-      { label: 'Sub-Zero Refrigerators', image: photo('sub-zero-wolf/refrigerator'), art: 'refrigerator', brand: 'Sub-Zero', type: 'Refrigerator' },
+      { label: 'Sub-Zero Refrigerators', image: photo('sub-zero-wolf/refrigerator'), cutout: true, art: 'refrigerator', brand: 'Sub-Zero', type: 'Refrigerator' },
       { label: 'Sub-Zero Freezers', image: photo('sub-zero-wolf/freezer'), art: 'freezer', brand: 'Sub-Zero', type: 'Freezer' },
-      { label: 'Sub-Zero Wine Storage', image: photo('sub-zero-wolf/wine-storage'), art: 'wine', brand: 'Sub-Zero', type: 'Wine Cooler' },
+      { label: 'Sub-Zero Wine Storage', image: photo('sub-zero-wolf/wine-storage'), cutout: true, art: 'wine', brand: 'Sub-Zero', type: 'Wine Cooler' },
       { label: 'Sub-Zero Ice Makers', image: photo('sub-zero-wolf/ice-maker'), art: 'icemaker', brand: 'Sub-Zero', type: 'Ice Maker' },
-      { label: 'Wolf Ranges', image: photo('sub-zero-wolf/wolf-range'), art: 'range', accent: WOLF_RED, brand: 'Wolf', type: 'Range' },
-      { label: 'Wolf Ovens', image: photo('sub-zero-wolf/wolf-oven'), art: 'oven', accent: WOLF_RED, brand: 'Wolf', type: 'Oven' },
-      { label: 'Wolf Cooktops', image: photo('sub-zero-wolf/wolf-cooktop'), art: 'cooktop', accent: WOLF_RED, brand: 'Wolf', type: 'Cooktop' },
+      { label: 'Wolf Ranges', image: photo('sub-zero-wolf/wolf-range'), cutout: true, art: 'range', accent: WOLF_RED, brand: 'Wolf', type: 'Range' },
+      { label: 'Wolf Ovens', image: photo('sub-zero-wolf/wolf-oven'), cutout: true, art: 'oven', accent: WOLF_RED, brand: 'Wolf', type: 'Oven' },
+      { label: 'Wolf Cooktops', image: photo('sub-zero-wolf/wolf-cooktop'), cutout: true, art: 'cooktop', accent: WOLF_RED, brand: 'Wolf', type: 'Cooktop' },
       { label: 'Wolf Ventilation', image: photo('sub-zero-wolf/wolf-ventilation'), art: 'hood', brand: 'Wolf', type: 'Hood' },
     ],
   },

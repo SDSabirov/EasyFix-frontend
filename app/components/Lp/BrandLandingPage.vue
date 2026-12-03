@@ -127,7 +127,7 @@
           <li v-for="s in page.services.items" :key="s.label" class="overflow-hidden rounded-xl border border-primary/10 bg-white shadow-[0_1px_2px_rgba(10,35,51,0.05)]">
             <!-- Photos are wide (2:1); the drawings get a taller panel. -->
             <div class="flex items-center justify-center bg-[#F6F2EB]" :class="photoCards ? 'aspect-[2/1]' : 'aspect-[16/10]'">
-              <img v-if="photoCards" :src="s.image" alt="" width="640" height="320" loading="lazy" decoding="async" class="w-full h-full object-cover" />
+              <img v-if="photoCards" :src="s.image" alt="" width="640" height="320" loading="lazy" decoding="async" class="w-full h-full" :class="s.cutout ? 'object-contain p-3 lg:p-4 drop-shadow-[0_6px_8px_rgba(0,0,0,0.12)]' : 'object-cover'" />
               <LpApplianceArt v-else :name="s.art" :accent="s.accent" class="h-[86%] w-auto text-primary" />
             </div>
             <p class="flex items-center justify-center min-h-[3.5rem] lg:min-h-[3.75rem] px-2 md:max-lg:px-1 py-2 text-center font-headline font-semibold text-[0.94rem] max-[343px]:text-[0.84rem] min-[430px]:text-[1rem] xl:text-[1.1rem] leading-[1.2] text-primary text-balance" :class="page.services.columns !== 3 && 'md:max-lg:text-[0.875rem]'">
