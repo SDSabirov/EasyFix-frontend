@@ -1,10 +1,11 @@
-// Content of the brand-specific Google Ads landing pages
+// Built-in content of the brand-specific Google Ads landing pages
 // (components/Lp/BrandLandingPage.vue). One export per page:
 //   subzero   /ppc/sub-zero-wolf-repair      thermador  /ppc/thermador-repair
 //   miele     /ppc/miele-repair              viking     /ppc/viking-repair
 //   monogram  /ppc/ge-monogram-repair        laCornue   /ppc/la-cornue-repair
-// To add a brand page: add an export here and a page in pages/ppc/ that passes it
-// to <LpBrandLandingPage> (see pages/ppc/miele-repair.vue).
+// The pages are edited in the Sanity CMS (studio/); this content is what they show when
+// the CMS isn't set up or can't be reached (composables/usePpcPage.js), and what
+// studio/scripts/build-seed.mjs imports into a new dataset. New pages are added in the CMS.
 
 // Brand pictures live in assets/img/lp/brands/<brand>/: hero.webp (upright appliance),
 // badge.webp, cta-right.webp and one picture per service card (640×320); the closing

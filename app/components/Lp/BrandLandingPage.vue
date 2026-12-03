@@ -14,10 +14,26 @@
     <main>
       <!-- ============ Hero ============ -->
       <section class="relative overflow-hidden bg-white">
-        <!-- Photo (an upright picture of one appliance): a full-height column on the right from
-             md up; on phones a soft, slightly blurred backdrop behind the text (a sharp badge
-             next to the headline would read as stray text), fading out before the form. -->
-        <div class="absolute top-0 right-0 w-full h-[27rem] md:h-full md:w-[45%] lg:w-[64%] overflow-hidden" aria-hidden="true">
+        <!-- Phones: the photo as a wide picture above the headline (centred on its hotspot). -->
+        <div v-if="page.hero.image" class="md:hidden relative aspect-[16/10] sm:aspect-[2/1] overflow-hidden bg-[#F6F2EB]" aria-hidden="true">
+          <img
+            :src="page.hero.image"
+            alt=""
+            :width="page.hero.imageWidth"
+            :height="page.hero.imageHeight"
+            loading="eager"
+            fetchpriority="high"
+            decoding="async"
+            class="w-full h-full object-cover"
+            :class="page.hero.imageClass"
+            :style="page.hero.imageStyle"
+          />
+          <div class="absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-white to-transparent"></div>
+        </div>
+
+        <!-- Tablets and up: the photo (an upright picture of one appliance) as a full-height
+             column on the right. -->
+        <div v-if="page.hero.image" class="hidden md:block absolute top-0 right-0 h-full w-[45%] lg:w-[64%] overflow-hidden" aria-hidden="true">
           <!-- From xl up the appliance is shown whole, between the headline and the form, over a
                blurred copy of itself that fills the rest of the panel (behind the form); below
                xl the picture fills the panel. -->
@@ -29,6 +45,7 @@
             loading="lazy"
             decoding="async"
             class="hidden xl:block absolute inset-0 w-full h-full object-cover blur-2xl scale-125"
+            :style="page.hero.imageStyle"
           />
           <img
             :src="page.hero.image"
@@ -38,12 +55,11 @@
             loading="eager"
             fetchpriority="high"
             decoding="async"
-            class="relative w-full h-full object-cover max-md:blur-[5px] max-md:scale-110 xl:w-auto xl:max-w-none xl:[mask-image:linear-gradient(to_right,transparent,black_12%,black_80%,transparent)]"
+            class="relative w-full h-full object-cover xl:w-auto xl:max-w-none xl:[mask-image:linear-gradient(to_right,transparent,black_12%,black_80%,transparent)]"
             :class="page.hero.imageClass"
+            :style="page.hero.imageStyle"
           />
-          <div class="absolute inset-0 bg-gradient-to-r from-white via-white/90 to-white/50 md:hidden"></div>
-          <div class="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-white to-transparent md:hidden"></div>
-          <div class="hidden md:block absolute inset-y-0 left-0 w-1/2 lg:w-[38%] xl:w-[26%] bg-gradient-to-r from-white via-white/70 to-transparent"></div>
+          <div class="absolute inset-y-0 left-0 w-1/2 lg:w-[38%] xl:w-[26%] bg-gradient-to-r from-white via-white/70 to-transparent"></div>
         </div>
 
         <div class="relative mx-auto max-w-screen-xl px-5 sm:px-6 lg:px-8 pt-6 pb-9 md:pt-10 md:pb-12 lg:py-14 xl:py-[4.5rem] grid lg:grid-cols-12 gap-6 lg:gap-8 items-center">
@@ -127,7 +143,7 @@
           <li v-for="s in page.services.items" :key="s.label" class="overflow-hidden rounded-xl border border-primary/10 bg-white shadow-[0_1px_2px_rgba(10,35,51,0.05)]">
             <!-- Photos are wide (2:1); the drawings get a taller panel. -->
             <div class="flex items-center justify-center bg-[#F6F2EB]" :class="photoCards ? 'aspect-[2/1]' : 'aspect-[16/10]'">
-              <img v-if="photoCards" :src="s.image" alt="" width="640" height="320" loading="lazy" decoding="async" class="w-full h-full" :class="s.cutout ? 'object-contain p-3 lg:p-4 drop-shadow-[0_6px_8px_rgba(0,0,0,0.12)]' : 'object-cover'" />
+              <img v-if="photoCards" :src="s.image" alt="" width="640" height="320" loading="lazy" decoding="async" class="w-full h-full" :class="s.cutout ? 'object-contain p-3 lg:p-4 drop-shadow-[0_6px_8px_rgba(0,0,0,0.12)]' : 'object-cover'" :style="s.imageStyle" />
               <LpApplianceArt v-else :name="s.art" :accent="s.accent" class="h-[86%] w-auto text-primary" />
             </div>
             <p class="flex items-center justify-center min-h-[3.5rem] lg:min-h-[3.75rem] px-2 md:max-lg:px-1 py-2 text-center font-headline font-semibold text-[0.94rem] max-[343px]:text-[0.84rem] min-[430px]:text-[1rem] xl:text-[1.1rem] leading-[1.2] text-primary text-balance" :class="page.services.columns !== 3 && 'md:max-lg:text-[0.875rem]'">
@@ -142,6 +158,7 @@
         <!-- Close-up of the brand's badge on an appliance. -->
         <div class="relative overflow-hidden bg-ink min-h-[150px] sm:min-h-[190px] lg:min-h-[270px]">
           <img
+            v-if="page.diagnostic.image"
             :src="page.diagnostic.image"
             :alt="page.diagnostic.imageAlt"
             :width="page.diagnostic.imageWidth"
@@ -150,6 +167,7 @@
             decoding="async"
             class="absolute inset-0 w-full h-full object-cover"
             :class="page.diagnostic.imageClass"
+            :style="page.diagnostic.imageStyle"
           />
         </div>
 
@@ -207,8 +225,8 @@
       <section id="contact" class="scroll-mt-20 relative overflow-hidden bg-ink text-white" aria-labelledby="lp-final-cta">
         <!-- From lg up, a photo at each end that fades into the ink. -->
         <template v-for="side in ['left', 'right']" :key="side">
-          <div class="hidden lg:block absolute inset-y-0 w-[24%] xl:w-[27%]" :class="side === 'left' ? 'left-0' : 'right-0'" aria-hidden="true">
-            <img :src="page.cta[side].src" alt="" :width="page.cta[side].w" :height="page.cta[side].h" loading="lazy" decoding="async" class="w-full h-full object-cover" :class="side === 'left' ? 'object-left' : page.cta.right.class" />
+          <div v-if="page.cta[side].src" class="hidden lg:block absolute inset-y-0 w-[24%] xl:w-[27%]" :class="side === 'left' ? 'left-0' : 'right-0'" aria-hidden="true">
+            <img :src="page.cta[side].src" alt="" :width="page.cta[side].w" :height="page.cta[side].h" loading="lazy" decoding="async" class="w-full h-full object-cover" :class="side === 'left' ? 'object-left' : page.cta.right.class" :style="page.cta[side].style" />
             <div class="absolute inset-0" :class="side === 'left' ? 'bg-gradient-to-r from-ink/10 via-ink/55 to-ink' : 'bg-gradient-to-l from-ink/10 via-ink/55 to-ink'"></div>
           </div>
         </template>
@@ -251,7 +269,8 @@
 import { lpBrandBtnSolid, lpBrandBtnOutline, lpHeadline, lpBrandTitle } from '~/utils/lp'
 
 // Brand-specific Google Ads landing page (/ppc/miele-repair, /ppc/viking-repair, ...).
-// All copy and images come from the `page` config in data/ppc_brand_landing.js; the
+// All copy and images come from the `page` object: a Sanity document mapped by
+// utils/ppcCms.js, or a built-in page from data/ppc_brand_landing.js; the
 // header, reviews, lead form and the Call / Schedule handlers are shared with the
 // general landing pages (Lp/LandingPage.vue).
 // Type: Source Serif 4 (font-headline) for headlines and card labels, Montserrat for

@@ -5,3 +5,6 @@ pages_build_output_dir = "dist"
 
 [vars]
 NUXT_PUBLIC_API_BASE_URL = "https://api.easyfixappliance.com/api"
+# Sanity project of the /ppc landing pages (studio/). Empty: the pages use their built-in content.
+NUXT_PUBLIC_SANITY_PROJECT_ID = ""
+NUXT_PUBLIC_SANITY_DATASET = "production"
