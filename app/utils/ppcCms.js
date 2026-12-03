@@ -3,6 +3,7 @@
 // data/ppc_brand_landing.js. Pictures become Sanity CDN URLs; their hotspots become
 // `object-position` styles; the hero's preset fields become the Tailwind classes below
 // (written out in full here so Tailwind generates them).
+import { rating } from '~/data/ppc_brand_landing'
 
 // Hero picture from xl up: its distance from the photo panel's left edge...
 const HERO_POSITION = {
@@ -83,6 +84,8 @@ export const ppcPageFromSanity = (doc, cfg) => {
 
   return {
     key: doc.key || doc.slug?.current,
+    // Shown until /google-reviews returns the live rating (same as the built-in pages).
+    rating,
     seo: { title: doc.seo?.title || hero.title || '', description: doc.seo?.description || '' },
     hero: {
       eyebrow: hero.eyebrow || '',

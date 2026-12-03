@@ -1,7 +1,10 @@
-// Content of a brand landing page /ppc/<slug>: the published Sanity "ppcPage" document
-// with that URL (studio/ folder), or, when the CMS isn't set up, can't be reached or has
-// no such page, the built-in page of that URL from data/ppc_brand_landing.js. Unknown
-// URLs resolve to null (the page shows a 404).
+// Content of a brand landing page /ppc/<slug> (pages/ppc/[slug].vue).
+// - CMS set up and reachable: the published Sanity "ppcPage" document with that URL
+//   (studio/ folder), or nothing (404) when there is none. The CMS decides, so
+//   unpublishing a page there takes its URL offline.
+// - CMS not set up or unreachable: the built-in page of that URL from
+//   data/ppc_brand_landing.js; pages that exist only in the CMS are unavailable (503).
+// Returns { page, status }: page is null with status 404 or 503.
 import { subzero, miele, thermador, viking, monogram, laCornue } from '~/data/ppc_brand_landing'
 
 const BUILT_IN = {
@@ -13,26 +16,18 @@ const BUILT_IN = {
   'la-cornue-repair': laCornue,
 }
 
-// Published documents only: the public API never returns drafts.
-const QUERY = '*[_type == "ppcPage" && slug.current == $slug][0]'
-
 export const usePpcPage = (slug) => {
   const cfg = useRuntimeConfig().public.sanity
   return useAsyncData(`ppc-page-${slug}`, async () => {
     if (cfg?.projectId) {
       try {
-        const host = cfg.apiHost || `https://${cfg.projectId}.apicdn.sanity.io`
-        const res = await $fetch(`${host}/v${cfg.apiVersion}/data/query/${cfg.dataset}`, {
-          query: { query: QUERY, $slug: JSON.stringify(slug) },
-          // An ad visitor shouldn't wait on a slow CMS: after 3 s the built-in page is used.
-          timeout: 3000,
-          retry: 0,
-        })
-        if (res?.result) return ppcPageFromSanity(res.result, cfg)
-      } catch (error) {
-        console.error(`[ppc] Sanity request for "${slug}" failed: ${error?.message || error}`)
+        const { doc } = await $fetch(`/api/ppc-page/${slug}`)
+        return doc ? { page: ppcPageFromSanity(doc, cfg), status: 200 } : { page: null, status: 404 }
+      } catch {
+        // Logged by the API route; use the built-in page below.
       }
     }
-    return BUILT_IN[slug] || null
+    if (BUILT_IN[slug]) return { page: BUILT_IN[slug], status: 200 }
+    return { page: null, status: cfg?.projectId ? 503 : 404 }
   })
 }

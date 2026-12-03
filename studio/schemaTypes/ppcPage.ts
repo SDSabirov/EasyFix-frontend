@@ -85,7 +85,7 @@ export const ppcPage = defineType({
       title: 'URL',
       type: 'slug',
       group: 'page',
-      description: `The page lives at ${siteUrl}/ppc/<this value>, e.g. "bosch-repair". Changing it changes the address your ads point to.`,
+      description: `The page lives at ${siteUrl}/ppc/<this value>, e.g. "bosch-repair". Your ads must use this exact address: if you change it, update the ads' final URL too, as the old address stops working.`,
       options: {source: 'title', maxLength: 80},
       validation: (r) =>
         r.required().custom((slug) => {
@@ -173,10 +173,10 @@ export const ppcPage = defineType({
           description: 'How early the right-hand side of the picture fades out under the form.',
           options: {
             list: [
-              {title: 'Late (picture fades at the form edge)', value: 'default'},
-              {title: 'Standard', value: 'standard'},
               {title: 'Early (hides more of the right-hand side)', value: 'early'},
-              {title: 'Slightly later than standard', value: 'late'},
+              {title: 'Standard', value: 'standard'},
+              {title: 'A little later than standard', value: 'late'},
+              {title: 'At the form edge', value: 'default'},
             ],
           },
           initialValue: 'standard',
@@ -191,7 +191,7 @@ export const ppcPage = defineType({
       type: 'array',
       group: 'trust',
       description: 'Four short points in the beige band under the hero.',
-      validation: (r) => r.required().min(2).max(4),
+      validation: (r) => r.required().length(4),
       of: [
         defineArrayMember({
           type: 'object',

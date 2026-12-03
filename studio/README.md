@@ -4,10 +4,12 @@ Edits the Google Ads landing pages at `https://easyfixappliance.com/ppc/<url>`: 
 picture and service card of the brand template (Sub-Zero & Wolf, Miele, Thermador, Viking,
 GE Monogram, La Cornue), and new pages on the same template.
 
-The website reads the **published** version of each page from Sanity when someone visits it,
-so a published change is live right away; no rebuild or deploy is needed. If Sanity can't be
-reached, the six original pages fall back to the content built into the website
-(`app/data/ppc_brand_landing.js`); pages created only in Sanity are unavailable until it's back.
+The website reads the **published** version of each page from Sanity, so a published change
+shows within about a minute (pages are cached that long); no rebuild or deploy is needed.
+Sanity decides which pages exist: unpublishing or deleting a page takes its URL offline, and
+changing its URL moves it. If Sanity can't be reached, the six original pages fall back to
+the content built into the website (`app/data/ppc_brand_landing.js`), and pages created only
+in Sanity are unavailable until it's back.
 
 ## One-time setup
 
@@ -27,15 +29,20 @@ reached, the six original pages fall back to the content built into the website
    ```sh
    npm run seed:import
    ```
-   `--replace` is used, so running it again resets those six pages to the built-in content.
+   Do this **before** connecting the website (step 6), or the six pages would 404 until
+   it's done. `--replace` is used, so running it again resets those six published pages to
+   the built-in content. Discard any open drafts of them first, and note that their pictures
+   disappear for a few seconds while the import uploads them.
 5. **Publish the Studio:** this deploys it to `https://easyfix-appliance.sanity.studio`, and
    the first run asks to confirm that name:
    ```sh
    npm run deploy
    ```
    Invite editors under *Members* at sanity.io/manage.
-6. **Connect the website:** set `NUXT_PUBLIC_SANITY_PROJECT_ID` in `wrangler.toml` (or as the
-   project's environment variable in Cloudflare Pages), then redeploy the site once.
+6. **Connect the website:** set the project ID as `projectId` under `runtimeConfig.public.sanity`
+   in `nuxt.config.ts` (it's not a secret) and deploy the site once. Don't add an empty
+   `NUXT_PUBLIC_SANITY_PROJECT_ID` to `wrangler.toml`: its `[vars]` override that value at
+   runtime.
 
 ## Editing
 

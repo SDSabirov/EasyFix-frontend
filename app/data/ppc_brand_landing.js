@@ -18,7 +18,7 @@ const photo = (name) => photos[Object.keys(photos).find((path) => path.endsWith(
 // ---------- Shared by every brand page ----------
 
 // Shown until /google-reviews returns the live rating and review count.
-const rating = { value: '4.9', count: '118' }
+export const rating = { value: '4.9', count: '118' }
 
 // Knob colours of the appliance drawings (Lp/ApplianceArt.vue).
 const WOLF_RED = '#C2342D'
