@@ -5,7 +5,7 @@ picture and service card of the brand template (Sub-Zero & Wolf, Miele, Thermado
 GE Monogram, La Cornue), and new pages on the same template.
 
 The website reads the **published** version of each page from Sanity, so a published change
-shows within about a minute (pages are cached that long); no rebuild or deploy is needed.
+shows within about 30 seconds (pages are cached that long); no rebuild or deploy is needed.
 Sanity decides which pages exist: unpublishing or deleting a page takes its URL offline, and
 changing its URL moves it. If Sanity can't be reached, the six original pages fall back to
 the content built into the website (`app/data/ppc_brand_landing.js`), and pages created only
@@ -60,6 +60,6 @@ in Sanity are unavailable until it's back.
 - **Lead tag:** tags the leads and Google Tag Manager events of the page. Keep it unchanged
   once ads run, or reports split.
 - **New page:** create a *PPC landing page* and fill in every tab. Its *URL* is the address
-  after `/ppc/`, and it is live within a minute of publishing.
+  after `/ppc/`, and it is live within about 30 seconds of publishing.
 
 `npm run dev` runs the Studio locally at http://localhost:3333.
