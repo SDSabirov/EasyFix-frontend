@@ -25,7 +25,7 @@
               alt=""
               :width="page.hero.imageWidth"
               :height="page.hero.imageHeight"
-              loading="lazy"
+              loading="eager"
               decoding="async"
               class="hidden lg:block absolute inset-0 w-full h-full object-cover blur-2xl scale-110"
               :style="page.hero.imageStyle"
@@ -101,7 +101,7 @@
                button scrolls here. -->
           <div
             id="lp-form"
-            class="w-full max-w-xl lg:col-span-5 xl:col-span-4 xl:col-start-9 scroll-mt-20 lg:scroll-mt-24 rounded-2xl transition-shadow duration-500 [text-shadow:none]"
+            class="w-full max-w-xl mx-auto lg:mx-0 lg:max-w-none lg:col-span-5 xl:col-span-4 xl:col-start-9 scroll-mt-20 lg:scroll-mt-24 rounded-2xl transition-shadow duration-500 [text-shadow:none]"
             :class="formFlash && 'ring-4 ring-rust-light/70 ring-offset-4 ring-offset-[#0E1C27]'"
           >
             <LpLeadForm
@@ -129,7 +129,7 @@
               <LpIcon name="tools" class="w-6 h-6 lg:w-7 lg:h-7" />
             </span>
             <span class="hidden sm:block h-12 w-px bg-primary/15" aria-hidden="true"></span>
-            <h2 id="lp-pricing" :class="[lpHeadline, 'text-[1.8rem] lg:text-[2.3rem] leading-none text-primary whitespace-nowrap']">
+            <h2 id="lp-pricing" :class="[lpHeadline, 'text-[1.8rem] max-[359px]:text-[1.5rem] lg:text-[2.3rem] leading-none text-primary whitespace-nowrap']">
               <span v-if="diagnosticTitle.price" class="text-rust">{{ diagnosticTitle.price }}</span>
               {{ diagnosticTitle.rest }}
             </h2>
@@ -165,7 +165,7 @@
             <p class="mt-1.5 text-[13px] lg:text-sm text-gray-600">from {{ rating.count }} Google reviews</p>
           </div>
 
-          <figure v-if="activeReview" class="flex-1 flex items-start gap-3 lg:gap-4 min-h-[6.5rem]" aria-live="polite">
+          <figure v-if="activeReview" class="flex-1 flex items-start gap-3 lg:gap-4 min-h-[6.5rem]" :aria-live="reviewMoved ? 'polite' : undefined">
             <LpIcon name="quote" class="w-7 h-7 shrink-0 text-rust/70" />
             <div>
               <blockquote class="italic text-[15px] lg:text-[17px] leading-relaxed text-primary/90 [overflow-wrap:anywhere]">“{{ activeReview.excerpt }}”</blockquote>
@@ -191,7 +191,7 @@
       <!-- ============ Services ============ -->
       <section id="services" class="scroll-mt-20 mx-auto max-w-screen-xl px-5 sm:px-6 lg:px-8 py-12 lg:py-16">
         <h2 :class="[lpBrandTitle, 'mx-auto max-w-3xl']"><LpText :text="page.services.title" /></h2>
-        <ul class="mt-7 lg:mt-10 grid grid-cols-2 gap-3 sm:gap-4 lg:gap-5" :class="page.services.columns === 3 ? 'md:grid-cols-3 mx-auto max-w-5xl' : 'md:grid-cols-4'">
+        <ul class="mt-7 lg:mt-10 grid grid-cols-2 gap-3 sm:gap-4 lg:gap-5" :class="page.services.columns === 3 ? 'lg:grid-cols-3 mx-auto max-w-5xl' : 'lg:grid-cols-4'">
           <li
             v-for="s in page.services.items"
             :key="s.label"
@@ -209,7 +209,7 @@
               :style="s.imageStyle"
             />
             <LpIcon v-else :name="s.icon" class="absolute left-1/2 top-[38%] -translate-x-1/2 -translate-y-1/2 w-16 h-16 text-white/35" />
-            <div class="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-black/80 via-black/35 to-transparent" aria-hidden="true"></div>
+            <div class="absolute inset-x-0 bottom-0 h-3/4 bg-gradient-to-t from-black/85 via-black/45 to-transparent" aria-hidden="true"></div>
             <p class="absolute inset-x-0 bottom-0 flex items-end gap-2.5 p-3 lg:p-4 text-white">
               <LpIcon :name="s.icon" class="w-6 h-6 lg:w-7 lg:h-7 shrink-0" />
               <span class="font-montserrat font-semibold text-[13px] sm:text-[14px] lg:text-[15px] leading-tight text-balance"><LpText :text="s.label" /></span>
@@ -314,11 +314,12 @@ const upright = computed(() => {
 })
 
 // Dark gradient behind the white copy: top to bottom on phones, left to right on desktop.
+// Darker in the middle on tablets and small laptops, where the copy covers more of the photo.
 const OVERLAYS = {
   standard:
-    'bg-gradient-to-b from-[#0B1620]/70 via-[#0B1620]/55 to-[#0B1620]/80 lg:bg-gradient-to-r lg:from-[#0B1620]/85 lg:via-[#0B1620]/45 lg:to-[#0B1620]/10',
+    'bg-gradient-to-b from-[#0B1620]/70 via-[#0B1620]/55 sm:via-[#0B1620]/70 to-[#0B1620]/80 lg:bg-gradient-to-r lg:from-[#0B1620]/90 lg:via-[#0B1620]/70 xl:via-[#0B1620]/60 lg:to-[#0B1620]/10',
   strong:
-    'bg-gradient-to-b from-[#0B1620]/85 via-[#0B1620]/70 to-[#0B1620]/90 lg:bg-gradient-to-r lg:from-[#0B1620]/95 lg:via-[#0B1620]/65 lg:to-[#0B1620]/30',
+    'bg-gradient-to-b from-[#0B1620]/85 via-[#0B1620]/70 sm:via-[#0B1620]/80 to-[#0B1620]/90 lg:bg-gradient-to-r lg:from-[#0B1620]/95 lg:via-[#0B1620]/80 xl:via-[#0B1620]/72 lg:to-[#0B1620]/30',
 }
 const overlay = computed(() => OVERLAYS[props.page.hero.overlay] || OVERLAYS.standard)
 
@@ -330,10 +331,14 @@ const diagnosticTitle = computed(() => {
 
 // Reviews strip: one quote at a time, with previous / next buttons.
 const reviewIndex = ref(0)
+// Announced to screen readers only once the visitor uses the buttons (the live reviews
+// replacing the built-in ones after load shouldn't be read out).
+const reviewMoved = ref(false)
 const activeReview = computed(() => displayedReviews.value[reviewIndex.value % (displayedReviews.value.length || 1)])
 const moveReview = (dir) => {
   const n = displayedReviews.value.length
   if (n) reviewIndex.value = (reviewIndex.value + dir + n) % n
+  reviewMoved.value = true
 }
 
 const navItems = [

@@ -7,25 +7,24 @@
 // the CMS isn't set up or can't be reached (composables/usePpcPage.js), and what
 // studio/scripts/build-seed.mjs imports into a new dataset. New pages are added in the CMS.
 
-// Brand pictures live in assets/img/lp/brands/<brand>/: the hero (hero-wide.webp, a wide
+// Brand pictures live in public/lp/brands/<brand>/: the hero (hero-wide.webp, a wide
 // kitchen photo, or hero.webp, an upright picture of one appliance) and one picture per
-// service card. photo('miele/oven') returns the built URL, or undefined when the file does
-// not exist.
-const photos = import.meta.glob('~/assets/img/lp/brands/**/*.webp', { eager: true, import: 'default' })
-const photo = (name) => photos[Object.keys(photos).find((path) => path.endsWith(`/brands/${name}.webp`))]
+// service card; photo('miele/oven') is the URL of public/lp/brands/miele/oven.webp. They
+// are plain public files rather than bundled assets, so a page loads only its own brand's
+// pictures (bundled, every brand page prefetched every brand's pictures).
+const photo = (name) => `/lp/brands/${name}.webp`
 
 // ---------- Shared by every brand page ----------
 
 // Shown until /google-reviews returns the live rating and review count.
 export const rating = { value: '4.9', count: '118' }
 
-// Brand logos for the hero (assets/img/lp/<name>.webp, 88 px tall). `style`: 'original'
+// Brand logos for the hero (public/lp/logos/<name>.webp, 88 px tall). `style`: 'original'
 // (badge plates with their own background), 'white' (dark logos turned white) or 'light'
 // (shown on a small light panel, for logos that don't work in white).
-const logoFiles = import.meta.glob('~/assets/img/lp/*.webp', { eager: true, import: 'default' })
 const LOGO_WIDTHS = { subzero: 405, wolf: 348, miele: 358, thermador: 437, viking: 361, monogram: 390, lacornue: 344 }
 const logo = (name, alt, style = 'original') => ({
-  src: logoFiles[Object.keys(logoFiles).find((path) => path.endsWith(`/lp/${name}.webp`))],
+  src: `/lp/logos/${name}.webp`,
   alt,
   style,
   width: LOGO_WIDTHS[name],

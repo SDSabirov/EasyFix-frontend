@@ -6,7 +6,7 @@
 // The website's page objects position pictures with CSS object-position values; here those
 // become image hotspots, which the website maps back to the same positions.
 import {execFileSync} from 'node:child_process'
-import {copyFileSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync} from 'node:fs'
+import {copyFileSync, mkdirSync, readdirSync, rmSync, writeFileSync} from 'node:fs'
 import path from 'node:path'
 import {fileURLToPath, pathToFileURL} from 'node:url'
 
@@ -25,43 +25,19 @@ const PAGES = [
 ]
 
 // ---------- Load the website's page data ----------
-// The data file finds its pictures with Vite's import.meta.glob; outside Vite each call is
-// replaced by a plain directory walk that maps each matching picture to its file on disk.
-const walk = (dir) =>
-  readdirSync(dir, {withFileTypes: true}).flatMap((e) =>
-    e.isDirectory() ? walk(path.join(dir, e.name)) : [path.join(dir, e.name)],
-  )
-globalThis.__seedGlob = (pattern) => {
-  // '~/assets/img/lp/brands/**/*.webp' -> files under app/ matching that pattern
-  const rel = pattern.replace(/^~\//, 'app/')
-  const re = new RegExp(
-    '^' + rel.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*\*\//g, '(?:.*/)?').replace(/\*/g, '[^/]*') + '$',
-  )
-  const base = path.join(ROOT, rel.slice(0, rel.indexOf('*')))
-  return Object.fromEntries(
-    walk(base)
-      .map((f) => path.relative(ROOT, f).split(path.sep).join('/'))
-      .filter((f) => re.test(f))
-      .map((f) => ['/' + f, path.join(ROOT, f)]),
-  )
-}
-const source = readFileSync(path.join(ROOT, 'app/data/ppc_brand_landing.js'), 'utf8')
-const glob = /import\.meta\.glob\(('[^']+')[^)]*\)/g
-if (!glob.test(source)) throw new Error('import.meta.glob not found in app/data/ppc_brand_landing.js')
-mkdirSync(path.join(STUDIO, 'seed'), {recursive: true})
-const tmp = path.join(STUDIO, 'seed', '.ppc_brand_landing.mjs')
-writeFileSync(tmp, source.replace(glob, 'globalThis.__seedGlob($1)'))
-const data = await import(pathToFileURL(tmp).href)
-rmSync(tmp)
+// The data file is plain JavaScript; its picture URLs (/lp/...) are files in public/.
+const data = await import(pathToFileURL(path.join(ROOT, 'app/data/ppc_brand_landing.js')).href)
+const publicFile = (url) => url && path.join(ROOT, 'public', url)
 
 // ---------- Helpers ----------
 rmSync(OUT, {recursive: true, force: true})
 mkdirSync(path.join(OUT, 'images'), {recursive: true})
 
 // Picture file -> an image field, with a hotspot at (x, y), both 0..1, when given.
-const image = (file, focus) => {
+const image = (url, focus) => {
+  const file = publicFile(url)
   if (!file) return undefined
-  const name = path.relative(path.join(ROOT, 'app/assets/img/lp'), file).split(path.sep).join('-')
+  const name = path.relative(path.join(ROOT, 'public/lp'), file).split(path.sep).join('-')
   copyFileSync(file, path.join(OUT, 'images', name))
   return {
     _type: 'image',

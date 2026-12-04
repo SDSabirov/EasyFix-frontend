@@ -182,7 +182,7 @@ export const ppcPage = defineType({
                       {title: 'On a small light panel', value: 'light'},
                     ],
                   },
-                  initialValue: 'white',
+                  initialValue: 'original',
                 }),
               ],
               preview: {select: {title: 'alt', media: 'image'}},
