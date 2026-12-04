@@ -131,11 +131,11 @@ export default defineNuxtConfig({
     public: {
       mapsApiKey: process.env.MAPS_API,
       apiBaseUrl: process.env.NUXT_PUBLIC_API_BASE_URL || "http://127.0.0.1:8000/api",
-      // Sanity CMS for the Google Ads landing pages (/ppc/<slug>, studio/ folder). Without a
-      // project ID the pages use their built-in content (app/data/ppc_brand_landing.js).
+      // Sanity CMS for the Google Ads landing pages (/ppc/<slug>, studio/ folder). The pages
+      // use their built-in content (app/data/ppc_brand_landing.js) when it can't be reached.
       // apiHost / cdnHost are only overridden by local tests.
       sanity: {
-        projectId: process.env.NUXT_PUBLIC_SANITY_PROJECT_ID || "",
+        projectId: process.env.NUXT_PUBLIC_SANITY_PROJECT_ID || "8gy5jvd3",
         dataset: process.env.NUXT_PUBLIC_SANITY_DATASET || "production",
         apiVersion: "2025-02-19",
         apiHost: process.env.NUXT_PUBLIC_SANITY_API_HOST || "",

@@ -39,10 +39,9 @@ in Sanity are unavailable until it's back.
    npm run deploy
    ```
    Invite editors under *Members* at sanity.io/manage.
-6. **Connect the website:** set the project ID as `projectId` under `runtimeConfig.public.sanity`
-   in `nuxt.config.ts` (it's not a secret) and deploy the site once. Don't add an empty
-   `NUXT_PUBLIC_SANITY_PROJECT_ID` to `wrangler.toml`: its `[vars]` override that value at
-   runtime.
+6. **Connect the website:** done: `projectId` under `runtimeConfig.public.sanity` in
+   `nuxt.config.ts` is `8gy5jvd3`. Don't add an empty `NUXT_PUBLIC_SANITY_PROJECT_ID` to
+   `wrangler.toml`: its `[vars]` override that value at runtime.
 
 ## Editing
 
