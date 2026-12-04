@@ -9,7 +9,7 @@
     "build": "sanity build",
     "deploy": "sanity deploy",
     "seed:build": "node scripts/build-seed.mjs",
-    "seed:import": "node scripts/build-seed.mjs && sanity dataset import seed/ppc-pages.tar.gz production --replace"
+    "seed:import": "node scripts/build-seed.mjs && sanity dataset import seed/ppc-pages.tar.gz --dataset production --replace"
   },
   "dependencies": {
     "react": "^19.3.1",
