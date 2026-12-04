@@ -1,15 +1,15 @@
 <template>
-  <div class="bg-white rounded-2xl shadow-2xl shadow-ink/15 border border-primary/5 p-5 sm:p-7">
+  <div class="bg-white rounded-2xl shadow-2xl shadow-ink/15 border border-primary/5" :class="compact ? 'p-5 sm:p-6' : 'p-5 sm:p-7'">
     <template v-if="!submitted">
-      <h2 :id="`${idPrefix}-title`" class="leading-tight text-primary" :class="compact ? [lpHeadline, 'text-[1.6rem] max-[343px]:text-[1.4rem]'] : 'font-display font-semibold text-[1.9rem]'">
-        Schedule Your Repair
+      <h2 :id="`${idPrefix}-title`" class="leading-tight text-primary" :class="compact ? 'font-montserrat font-bold text-[1.45rem] max-[343px]:text-[1.3rem] tracking-[-0.01em]' : 'font-display font-semibold text-[1.9rem]'">
+        {{ title }}
       </h2>
-      <p class="mt-1 text-sm text-gray-600">Tell us what needs fixing and we'll call to confirm a time.</p>
+      <p class="mt-1 text-sm text-gray-600 text-balance">{{ subtitle }}</p>
 
       <form
         ref="formEl"
         :name="`lp-lead-${variant}`"
-        class="mt-5 space-y-3"
+        :class="compact ? 'mt-4 space-y-2.5' : 'mt-5 space-y-3'"
         novalidate
         :aria-labelledby="`${idPrefix}-title`"
         @submit.prevent="submit"
@@ -45,51 +45,53 @@
             </select>
           </div>
         </div>
-        <div v-if="!compact" class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-2" :class="compact ? 'gap-2.5' : 'gap-3'">
           <div>
-            <label :for="`${idPrefix}-first`" class="sr-only">First name</label>
+            <label :for="`${idPrefix}-first`" class="sr-only">First Name</label>
             <input
               :id="`${idPrefix}-first`"
               name="first_name"
               v-model.trim="form.firstName"
               type="text"
               autocomplete="given-name"
-              placeholder="First name"
+              :placeholder="compact ? 'First Name *' : 'First name'"
               :class="[fieldClass, errors.firstName && errorClass]"
               :aria-invalid="errors.firstName || undefined"
               required
             />
           </div>
           <div>
-            <label :for="`${idPrefix}-last`" class="sr-only">Last name</label>
+            <label :for="`${idPrefix}-last`" class="sr-only">Last Name</label>
             <input
               :id="`${idPrefix}-last`"
               name="last_name"
               v-model.trim="form.lastName"
               type="text"
               autocomplete="family-name"
-              placeholder="Last name"
+              :placeholder="compact ? 'Last Name *' : 'Last name'"
               :class="[fieldClass, errors.lastName && errorClass]"
               :aria-invalid="errors.lastName || undefined"
               required
             />
           </div>
         </div>
-        <!-- Compact form. GoHighLevel maps external-form fields by name attribute and label:
-             full_name / "Full Name", phone / "Phone" and email / "Email" are its own standard
-             keys. Its external tracking needs an email field to create the contact, so both
-             forms ask for one. -->
-        <div v-else>
-          <label :for="`${idPrefix}-name`" class="sr-only">Full Name</label>
+        <!-- GoHighLevel maps external-form fields by name attribute and label: first_name /
+             "First Name", last_name / "Last Name", phone / "Phone" and email / "Email" are its
+             own standard keys. Its external tracking needs an email field to create the
+             contact, so both forms ask for one (the compact form before the phone, the full
+             one after it). -->
+        <div v-if="compact">
+          <label :for="`${idPrefix}-email`" class="sr-only">Email</label>
           <input
-            :id="`${idPrefix}-name`"
-            name="full_name"
-            v-model.trim="form.name"
-            type="text"
-            autocomplete="name"
-            placeholder="Name"
-            :class="[fieldClass, errors.name && errorClass]"
-            :aria-invalid="errors.name || undefined"
+            :id="`${idPrefix}-email`"
+            name="email"
+            v-model.trim="form.email"
+            type="email"
+            inputmode="email"
+            autocomplete="email"
+            placeholder="Email *"
+            :class="[fieldClass, errors.email && errorClass]"
+            :aria-invalid="errors.email || undefined"
             required
           />
         </div>
@@ -102,13 +104,13 @@
             type="tel"
             inputmode="tel"
             autocomplete="tel-national"
-            :placeholder="compact ? 'Phone' : 'Phone number'"
+            :placeholder="compact ? 'Phone *' : 'Phone number'"
             :class="[fieldClass, errors.phone && errorClass]"
             :aria-invalid="errors.phone || undefined"
             required
           />
         </div>
-        <div>
+        <div v-if="!compact">
           <label :for="`${idPrefix}-email`" class="sr-only">Email</label>
           <input
             :id="`${idPrefix}-email`"
@@ -140,7 +142,7 @@
           />
         </div>
         <div v-else>
-          <label :for="`${idPrefix}-service`" class="sr-only">Appliance / Brand</label>
+          <label :for="`${idPrefix}-service`" class="sr-only">Appliance Type</label>
           <select
             :id="`${idPrefix}-service`"
             name="appliance"
@@ -149,7 +151,7 @@
             :aria-invalid="errors.service || undefined"
             required
           >
-            <option value="" disabled>Appliance / Brand</option>
+            <option value="" disabled>Appliance Type *</option>
             <option v-for="s in services" :key="s.label" :value="s.label" class="text-primary">{{ s.label }}</option>
           </select>
         </div>
@@ -160,15 +162,22 @@
         <button
           type="button"
           :disabled="loading"
-          class="w-full min-h-[50px] rounded-lg bg-ink text-white transition-colors duration-300 hover:bg-brass disabled:opacity-60 disabled:cursor-not-allowed focus:outline-none focus-visible:ring-2 focus-visible:ring-brass focus-visible:ring-offset-2"
-          :class="compact ? 'font-montserrat font-semibold text-[15px]' : 'font-display font-semibold text-xl'"
+          class="w-full min-h-[50px] rounded-lg text-white transition-colors duration-300 disabled:opacity-60 disabled:cursor-not-allowed focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
+          :class="compact
+            ? 'inline-flex items-center justify-center gap-2 bg-rust hover:bg-rust-dark focus-visible:ring-rust font-montserrat font-semibold text-[15px]'
+            : 'bg-ink hover:bg-brass focus-visible:ring-brass font-display font-semibold text-xl'"
           data-cta="lp-form-submit"
           @click="trySubmit"
         >
-          {{ loading ? 'Sending…' : 'Request Appointment' }}
+          <template v-if="compact">{{ loading ? 'Sending…' : buttonLabel }}<LpIcon v-if="!loading" name="arrow" class="w-4 h-4" /></template>
+          <template v-else>{{ loading ? 'Sending…' : 'Request Appointment' }}</template>
         </button>
-        <p class="text-center text-xs text-gray-600">We'll call you shortly to confirm.</p>
-        <p class="text-center leading-snug" :class="compact ? 'text-[11px] text-gray-500' : 'text-[10px] text-gray-400'">
+        <p v-if="compact" class="flex items-start justify-center gap-2 text-left text-[11.5px] leading-snug text-gray-600">
+          <LpIcon name="lock" class="w-3.5 h-3.5 mt-px shrink-0" />
+          Your information is secure and will only be used to schedule your service.
+        </p>
+        <p v-else class="text-center text-xs text-gray-600">We'll call you shortly to confirm.</p>
+        <p class="text-center leading-snug" :class="compact ? 'text-[10.5px] text-gray-500' : 'text-[10px] text-gray-400'">
           By submitting, you agree to be contacted by Easy Fix Appliance by phone or text about your request.
           Msg &amp; data rates may apply. Reply STOP to opt out.
         </p>
@@ -176,10 +185,10 @@
     </template>
 
     <div v-else class="py-6 text-center" role="status">
-      <div class="mx-auto flex items-center justify-center w-16 h-16 rounded-full bg-brass/10">
-        <svg class="w-8 h-8 text-brass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+      <div class="mx-auto flex items-center justify-center w-16 h-16 rounded-full" :class="compact ? 'bg-rust/10' : 'bg-brass/10'">
+        <svg class="w-8 h-8" :class="compact ? 'text-rust' : 'text-brass'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
       </div>
-      <h2 ref="thanksEl" tabindex="-1" class="mt-5 text-primary focus:outline-none" :class="compact ? [lpHeadline, 'text-[1.6rem]'] : 'font-display font-semibold text-3xl'">Thank you{{ sent.firstName ? `, ${sent.firstName}` : '' }}!</h2>
+      <h2 ref="thanksEl" tabindex="-1" class="mt-5 text-primary focus:outline-none" :class="compact ? 'font-montserrat font-bold text-[1.5rem]' : 'font-display font-semibold text-3xl'">Thank you{{ sent.firstName ? `, ${sent.firstName}` : '' }}!</h2>
       <p class="mt-2 text-sm text-gray-600">
         We've received your request and will call you shortly to confirm your appointment.
         Need help right now? Call
@@ -190,7 +199,6 @@
 </template>
 
 <script setup>
-import { lpHeadline } from '~/utils/lp'
 
 const props = defineProps({
   idPrefix: { type: String, required: true },
@@ -200,12 +208,16 @@ const props = defineProps({
   brands: { type: Array, default: () => [] },
   // Landing page variant ('high-end' | 'general' | 'subzero'); tags the lead and GTM events.
   variant: { type: String, required: true },
-  // Short form for the brand landing pages: Name, Phone, Email and one "Appliance / Brand"
-  // select, instead of brand, appliance, first/last name, phone, email and ZIP.
-  // It also takes those pages' type: Source Serif 4 title, Montserrat button.
+  // Short form for the brand landing pages: first/last name, email, phone and one
+  // "Appliance Type" select, instead of brand, appliance, first/last name, phone, email and
+  // ZIP. It also takes those pages' look: Montserrat title, rust button, privacy note.
   compact: { type: Boolean, default: false },
   // Options of the compact select: [{ label: 'Wolf Ranges', brand: 'Wolf', type: 'Range' }].
   services: { type: Array, default: () => [] },
+  // Heading, line under it and button label (the button label is used by the compact form).
+  title: { type: String, default: 'Schedule Your Repair' },
+  subtitle: { type: String, default: "Tell us what needs fixing and we'll call to confirm a time." },
+  buttonLabel: { type: String, default: 'Book My Appointment' },
 })
 const emit = defineEmits(['call', 'submitted'])
 
@@ -217,12 +229,12 @@ const types = [
 // The compact form uses 16px text below lg: iOS Safari zooms the page when a focused
 // field is smaller than that.
 const fieldClass =
-  `block w-full h-11 rounded-lg border border-primary/15 bg-white px-3.5 ${props.compact ? 'text-base lg:text-sm' : 'text-sm'} text-primary placeholder:text-gray-500 focus:border-brass focus:ring-2 focus:ring-brass/30 focus:outline-none transition-colors`
+  `block w-full h-11 rounded-lg border border-primary/15 bg-white px-3.5 text-primary placeholder:text-gray-500 focus:ring-2 focus:outline-none transition-colors ${props.compact ? 'text-base lg:text-sm focus:border-rust focus:ring-rust/25' : 'text-sm focus:border-brass focus:ring-brass/30'}`
 const errorClass = '!border-red-500'
 
-// name + service belong to the compact form; the rest (except phone and email) to the full one.
-const form = reactive({ brand: '', type: '', zip: '', firstName: '', lastName: '', email: '', phone: '', name: '', service: '' })
-const errors = reactive({ brand: false, type: false, zip: false, firstName: false, lastName: false, email: false, phone: false, name: false, service: false })
+// service belongs to the compact form; brand, type and zip to the full one; the rest to both.
+const form = reactive({ brand: '', type: '', zip: '', firstName: '', lastName: '', email: '', phone: '', service: '' })
+const errors = reactive({ brand: false, type: false, zip: false, firstName: false, lastName: false, email: false, phone: false, service: false })
 const errorMessage = ref('')
 const loading = ref(false)
 const submitted = ref(false)
@@ -234,19 +246,18 @@ const validate = () => {
   // US numbers: neither the area code nor the exchange starts with 0 or 1.
   errors.phone = !/^[2-9]\d{2}[2-9]\d{6}$/.test(phoneDigits)
   errors.email = !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email)
+  errors.firstName = !form.firstName
+  errors.lastName = !form.lastName
   if (props.compact) {
-    errors.name = !form.name
     errors.service = !props.services.some((s) => s.label === form.service)
   } else {
     errors.brand = !form.brand
-    errors.firstName = !form.firstName
-    errors.lastName = !form.lastName
     errors.type = !form.type
     errors.zip = !/^\d{5}$/.test(form.zip)
   }
   if (Object.values(errors).some(Boolean)) {
     const missing = props.compact
-      ? !form.name || !form.phone || !form.email || !form.service
+      ? !form.firstName || !form.lastName || !form.phone || !form.email || !form.service
       : !form.brand || !form.type || !form.zip || !form.firstName || !form.lastName || !form.email || !form.phone
     errorMessage.value = missing
       ? 'Please complete all fields.'
@@ -261,15 +272,14 @@ const validate = () => {
   return phoneDigits
 }
 
-// Who the lead is and which appliance it is about, from either form layout.
-// The compact form has one name field (first word = first name) and one select.
+// Who the lead is and which appliance it is about, from either form layout
+// (the compact form has one select for brand + appliance).
 const leadDetails = () => {
   if (!props.compact) {
     return { firstName: form.firstName, lastName: form.lastName, brand: form.brand, type: form.type, appliance: `${form.brand} ${form.type}` }
   }
-  const [firstName, ...rest] = form.name.split(/\s+/)
   const service = props.services.find((s) => s.label === form.service)
-  return { firstName, lastName: rest.join(' '), brand: service.brand, type: service.type, appliance: service.label }
+  return { firstName: form.firstName, lastName: form.lastName, brand: service.brand, type: service.type, appliance: service.label }
 }
 // Kept for the thank-you message.
 const sent = reactive({ firstName: '' })
@@ -325,9 +335,7 @@ const submit = async () => {
       body: JSON.stringify(payload),
     })
     if (!response.ok) throw new Error(`HTTP ${response.status}`)
-    // The compact form has one free-text name field, so its first word isn't a reliable
-    // first name ("Dr.", a surname): greet without it.
-    sent.firstName = props.compact ? '' : lead.firstName
+    sent.firstName = lead.firstName
     submitted.value = true
     // The focused button is gone with the form: move focus to the message, so screen
     // readers announce it.

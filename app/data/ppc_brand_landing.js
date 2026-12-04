@@ -7,11 +7,10 @@
 // the CMS isn't set up or can't be reached (composables/usePpcPage.js), and what
 // studio/scripts/build-seed.mjs imports into a new dataset. New pages are added in the CMS.
 
-// Brand pictures live in assets/img/lp/brands/<brand>/: hero.webp (upright appliance),
-// badge.webp, cta-right.webp and one picture per service card (640×320); the closing
-// band's left-hand photo is shared by all pages (brands/shared/cta-left.webp).
-// photo('miele/oven') returns the built URL, or undefined when the file does not exist
-// (a service card then shows its drawing instead).
+// Brand pictures live in assets/img/lp/brands/<brand>/: the hero (hero-wide.webp, a wide
+// kitchen photo, or hero.webp, an upright picture of one appliance) and one picture per
+// service card. photo('miele/oven') returns the built URL, or undefined when the file does
+// not exist.
 const photos = import.meta.glob('~/assets/img/lp/brands/**/*.webp', { eager: true, import: 'default' })
 const photo = (name) => photos[Object.keys(photos).find((path) => path.endsWith(`/brands/${name}.webp`))]
 
@@ -20,87 +19,92 @@ const photo = (name) => photos[Object.keys(photos).find((path) => path.endsWith(
 // Shown until /google-reviews returns the live rating and review count.
 export const rating = { value: '4.9', count: '118' }
 
-// Knob colours of the appliance drawings (Lp/ApplianceArt.vue).
-const WOLF_RED = '#C2342D'
-const BRASS = '#B08D57'
+// Brand logos for the hero (assets/img/lp/<name>.webp, 88 px tall). `style`: 'original'
+// (badge plates with their own background), 'white' (dark logos turned white) or 'light'
+// (shown on a small light panel, for logos that don't work in white).
+const logoFiles = import.meta.glob('~/assets/img/lp/*.webp', { eager: true, import: 'default' })
+const LOGO_WIDTHS = { subzero: 405, wolf: 348, miele: 358, thermador: 437, viking: 361, monogram: 390, lacornue: 344 }
+const logo = (name, alt, style = 'original') => ({
+  src: logoFiles[Object.keys(logoFiles).find((path) => path.endsWith(`/lp/${name}.webp`))],
+  alt,
+  style,
+  width: LOGO_WIDTHS[name],
+  height: 88,
+})
 
-// Hero `imageClass` for an upright picture of a built-in refrigerator (see `hero` below).
-// Badge centred on the top grille: tablets show the middle of the picture; on desktop the
-// right-hand door fades out softly under the form.
-const FRIDGE =
-  'object-[center_22%] md:object-[center_30%] lg:max-xl:object-top xl:ml-[9%] xl:![mask-image:linear-gradient(to_right,transparent,black_12%,black_66%,transparent_80%)]'
-// Badge on the right-hand door (older mockup pictures): tablets show the right-hand side, and
-// on desktop the picture fades out before the form, which would cut the badge in half.
-const FRIDGE_DOOR_BADGE =
-  'object-[center_22%] md:object-[88%_30%] lg:max-xl:object-top xl:ml-[9%] xl:![mask-image:linear-gradient(to_right,transparent,black_12%,black_56%,transparent_65%)]'
-
-// The four trust points; only the technicians line differs per brand.
-const trustPoints = (technicians) => [
-  { icon: 'calendar', title: 'Same-Day Appointments', text: 'Fast, flexible scheduling across the Bay Area' },
-  { icon: 'technician', title: 'Experienced Technicians', text: technicians },
-  { icon: 'shield', title: '2-Year Warranty', text: 'Genuine parts. Lasting results. Extended warranty on all repairs.' },
-  { icon: 'tag', title: 'Transparent Pricing', text: 'Clear, upfront pricing with no surprises.' },
+// Hero: white copy over the photo (see Lp/BrandLandingPage.vue). `image` is either a wide
+// kitchen photo, which fills the hero, or an upright picture of one appliance (taller than
+// wide), shown whole on desktop; `focus` is its CSS object-position (where phones and
+// tablets centre the crop). `overlay: 'strong'` darkens bright photos more.
+const FEATURES = [
+  { icon: 'bolt', label: 'Same-Day Service' },
+  { icon: 'checkCircle', label: 'Factory-Trained Technicians' },
+  { icon: 'award', label: 'Repair Warranty' },
 ]
-
-// FAQ block: four [question, answer] pairs, shown with these icons in this order.
-// The heading is rendered as "Frequently Asked <em>Questions</em>".
-const FAQ_ICONS = ['calendar', 'bolt', 'shield', 'award']
-const faq = (intro, pairs) => ({
-  eyebrow: 'Common Questions',
-  title: 'Frequently Asked',
-  titleAccent: 'Questions',
-  intro,
-  items: pairs.map(([q, a], i) => ({ icon: FAQ_ICONS[i], q, a })),
-})
-
-// Closing band: on desktop the shared kitchen photo (left) and the brand's cta-right
-// photo sit at its two ends and fade into the ink. width/height are hints only: the
-// photos fill boxes sized by CSS. `dir` is the brand's folder in assets/img/lp/brands; `rightClass`
-// positions the right photo when its subject is not in the middle (e.g. 'object-right').
-const cta = (brand, dir, { schedule = brand, rightClass } = {}) => ({
-  title: `Ready to Book Your ${brand} Repair?`,
-  text: 'Get expert, local service from the Easy Fix Appliance Team. Same-day appointments available.',
-  schedule: `Schedule Your ${schedule} Service`,
-  left: { src: photo('shared/cta-left'), w: 1100, h: 825 },
-  right: { src: photo(`${dir}/cta-right`), w: 844, h: 357, class: rightClass },
-})
-
-// "$99 Diagnostic Visit" band. Its left half is a close-up of the brand's badge on an
-// appliance (assets/img/lp/brands/<dir>/badge.webp, 1440×500); `focus` is the
-// object-position class that keeps the badge in view, `alt` describes the picture.
-const diagnostic = (text, dir, alt, focus) => ({
-  image: photo(`${dir}/badge`),
-  imageWidth: 1440,
-  imageHeight: 500,
-  imageAlt: alt,
-  imageClass: focus,
-  title: '$99 Diagnostic Visit',
-  highlight: 'Credited toward the repair',
+const hero = ({ brand, text, image, width, height, focus = '50% 50%', logos = [], overlay = 'standard' }) => ({
+  eyebrow: 'Certified Appliance Repair',
+  title: `${brand} Repair in the Bay Area`,
   text,
+  image,
+  imageWidth: width,
+  imageHeight: height,
+  imageStyle: { objectPosition: focus },
+  overlay,
+  features: FEATURES,
+  logos,
+})
+
+// Lead form heading; `appliance` completes "for your ... appliance".
+const form = (appliance) => ({
+  title: 'Schedule Your Repair',
+  subtitle: `Get a fast, reliable appointment for your ${appliance} appliance.`,
+  button: 'Book My Appointment',
+})
+
+// "$99 Diagnostic" card under the hero.
+const diagnostic = (appliance) => ({
+  title: '$99 Diagnostic',
+  text: `We'll inspect your ${appliance} appliance, identify the issue, and provide a clear repair recommendation. The $99 is credited toward the repair.`,
+})
+
+// "Why Choose Easy Fix": the same four points on every page.
+const whyUs = {
+  title: 'Why Choose Easy Fix',
+  items: [
+    { icon: 'pin', label: 'Locally Owned & Operated' },
+    { icon: 'users', label: 'Experienced Technicians' },
+    { icon: 'shield', label: 'Warranty on Repairs' },
+    { icon: 'calendar', label: 'Flexible Scheduling' },
+  ],
+}
+
+// Service cards: a photo (or, with `cutout`, a product shot on a transparent background)
+// with a line icon and the label. Each card is also an option of the form's "Appliance
+// Type" list; `brand` + `type` go to the booking request and GTM. The icon follows the
+// appliance drawing name `art` (Lp/Icon.vue).
+const ICON_FOR_ART = { chateau: 'range', hoodBell: 'hood', ventInsert: 'hood' }
+const cards = (items) => items.map(({ art, accent, ...item }) => ({ ...item, icon: ICON_FOR_ART[art] || art }))
+
+// FAQ: "Frequently Asked Questions", an intro line and [question, answer] pairs.
+const faq = (about, pairs) => ({
+  title: 'Frequently Asked Questions',
+  intro: `Quick answers to common questions about ${about} repair.`,
+  items: pairs.map(([q, a]) => ({ q, a })),
+})
+
+// Closing band.
+const cta = (appliance) => ({
+  title: `Need ${appliance} Repair?`,
+  text: 'Schedule your service today and get your appliance back to peak performance.',
+  button: 'Book My Appointment',
 })
 
 // Fields of every page:
 //   key           tags leads (source "ppc-<key>") and GTM events (landing_variant)
 //   seo           browser-tab title and description (the pages are noindex)
-//   hero          \u00A0 in `title` is a non-breaking space: it keeps "Bay Area" (and a
-//                 two-word brand name) on one line of the headline.
-//                 `titleWidth` (optional) replaces the headline's desktop width class.
-//                 `lead` (optional) is set in bold before `text`.
-//                 `image` is an upright picture of one appliance. `imageClass` positions it:
-//                 behind the text on phones, a column right of it on tablets, the backdrop
-//                 of the form on small laptops; from xl up it is shown whole between the
-//                 headline and the form, xl:ml-[..] being its distance from the left edge of
-//                 the photo panel
-//   services      cards, which are also the options of the form's "Appliance / Brand" select.
-//                 `brand` + `type` go to the booking request and GTM; they use the general
-//                 landing pages' words where one exists ("Wine Cooler", "Hood", "GE Monogram"),
-//                 otherwise a plain name ("Coffee System").
-//                 `image` is the card's picture (640×320). When any card of a page has none,
-//                 all its cards show their drawings instead: `art` is a drawing in
-//                 Lp/ApplianceArt.vue, `accent` the colour of its knobs.
-//                 `columns: 3` lays six cards out three across
-//   reviewsIntro  line under "What Bay Area Customers Say" (the reviews themselves are the
-//                 live Google reviews)
+//   rating        shown until the live Google rating loads
+//   hero, form, diagnostic, whyUs, services, faq, cta   see the helpers above
+//   services      `columns: 3` lays six cards out three across
 
 // ============ Sub-Zero & Wolf ============
 export const subzero = {
@@ -112,43 +116,38 @@ export const subzero = {
   },
   rating,
 
-  hero: {
-    eyebrow: 'Sub-Zero & Wolf Repair',
-    title: 'Expert Sub-Zero & Wolf Repair in the Bay\u00A0Area',
-    lead: 'Locally Owned. Certified Experts. Same-Day Service.',
-    text: 'Specializing in Sub-Zero refrigerators and Wolf cooking appliances, our experienced Bay Area technicians provide expert repairs using genuine OEM parts.',
-    // Upright picture of a built-in refrigerator.
-    image: photo('sub-zero-wolf/hero'),
-    imageWidth: 842,
-    imageHeight: 1045,
-    imageClass: FRIDGE,
-  },
+  hero: hero({
+    brand: 'Sub-Zero & Wolf',
+    text: 'Local, experienced technicians for Sub-Zero refrigerators and Wolf cooking appliances.',
+    // Wide kitchen photo with a built-in Sub-Zero refrigerator.
+    image: photo('sub-zero-wolf/hero-wide'),
+    width: 1400,
+    height: 1045,
+    focus: '52% 50%',
+    logos: [logo('subzero', 'Sub-Zero'), logo('wolf', 'Wolf')],
+  }),
 
-  trustPoints: trustPoints('Skilled in Sub-Zero & Wolf repair and diagnostics'),
+  form: form('Sub-Zero or Wolf'),
+
+  diagnostic: diagnostic('Sub-Zero or Wolf'),
+
+  whyUs,
 
   services: {
-    title: 'Same-Day Sub-Zero and Wolf Repair Services',
-    // cutout: a product shot on a transparent background, shown whole on the card's panel.
-    items: [
+    title: 'We Repair Sub-Zero & Wolf Appliances',
+    items: cards([
       { label: 'Sub-Zero Refrigerators', image: photo('sub-zero-wolf/refrigerator'), cutout: true, art: 'refrigerator', brand: 'Sub-Zero', type: 'Refrigerator' },
       { label: 'Sub-Zero Freezers', image: photo('sub-zero-wolf/freezer'), art: 'freezer', brand: 'Sub-Zero', type: 'Freezer' },
       { label: 'Sub-Zero Wine Storage', image: photo('sub-zero-wolf/wine-storage'), cutout: true, art: 'wine', brand: 'Sub-Zero', type: 'Wine Cooler' },
       { label: 'Sub-Zero Ice Makers', image: photo('sub-zero-wolf/ice-maker'), art: 'icemaker', brand: 'Sub-Zero', type: 'Ice Maker' },
-      { label: 'Wolf Ranges', image: photo('sub-zero-wolf/wolf-range'), cutout: true, art: 'range', accent: WOLF_RED, brand: 'Wolf', type: 'Range' },
-      { label: 'Wolf Ovens', image: photo('sub-zero-wolf/wolf-oven'), cutout: true, art: 'oven', accent: WOLF_RED, brand: 'Wolf', type: 'Oven' },
-      { label: 'Wolf Cooktops', image: photo('sub-zero-wolf/wolf-cooktop'), cutout: true, art: 'cooktop', accent: WOLF_RED, brand: 'Wolf', type: 'Cooktop' },
+      { label: 'Wolf Ranges', image: photo('sub-zero-wolf/wolf-range'), cutout: true, art: 'range', brand: 'Wolf', type: 'Range' },
+      { label: 'Wolf Ovens', image: photo('sub-zero-wolf/wolf-oven'), cutout: true, art: 'oven', brand: 'Wolf', type: 'Oven' },
+      { label: 'Wolf Cooktops', image: photo('sub-zero-wolf/wolf-cooktop'), cutout: true, art: 'cooktop', brand: 'Wolf', type: 'Cooktop' },
       { label: 'Wolf Ventilation', image: photo('sub-zero-wolf/wolf-ventilation'), art: 'hood', brand: 'Wolf', type: 'Hood' },
-    ],
+    ]),
   },
 
-  diagnostic: diagnostic(
-    'Expert diagnostic and troubleshooting for your appliance issues.',
-    'sub-zero-wolf', 'Sub-Zero and Wolf badge on an appliance', 'object-[88%_center]',
-  ),
-
-  reviewsIntro: 'Trusted by homeowners across the Bay Area for expert service and lasting results.',
-
-  faq: faq('Get answers to common questions about Sub-Zero and Wolf appliance repairs in the Bay Area:', [
+  faq: faq('Sub-Zero and Wolf', [
     [
       'How long do Sub-Zero appliances typically last?',
       'Sub-Zero appliances are built to last 20+ years with proper maintenance. Regular service every 12–18 months can extend their lifespan even further.',
@@ -167,8 +166,7 @@ export const subzero = {
     ],
   ]),
 
-  // The Wolf badge sits right of centre in the right-hand photo.
-  cta: cta('Sub-Zero & Wolf', 'sub-zero-wolf', { schedule: 'Sub-Zero', rightClass: 'object-[70%_center]' }),
+  cta: cta('Sub-Zero or Wolf'),
 }
 
 // ============ Miele ============
@@ -181,22 +179,26 @@ export const miele = {
   },
   rating,
 
-  hero: {
-    eyebrow: 'Miele Appliance Repair',
-    title: 'Expert Miele Repair in the Bay\u00A0Area',
-    text: 'Locally owned, with experienced technicians, providing same-day service and genuine OEM parts for Miele appliances. Trusted, professional Miele repair throughout the Bay Area.',
+  hero: hero({
+    brand: 'Miele',
+    text: 'Local, experienced technicians for Miele ovens, dishwashers, laundry, coffee systems and refrigeration.',
     // Upright picture of a built-in oven.
     image: photo('miele/hero'),
-    imageWidth: 1000,
-    imageHeight: 1242,
-    imageClass: 'object-[center_28%] md:object-[center_40%] lg:max-xl:object-top xl:ml-[9%]',
-  },
+    width: 1000,
+    height: 1242,
+    focus: '50% 40%',
+    logos: [logo('miele', 'Miele')],
+  }),
 
-  trustPoints: trustPoints('Skilled in Miele appliance repair and diagnostics'),
+  form: form('Miele'),
+
+  diagnostic: diagnostic('Miele'),
+
+  whyUs,
 
   services: {
-    title: 'Miele Appliance Repair Services',
-    items: [
+    title: 'We Repair Miele Appliances',
+    items: cards([
       { label: 'Miele Dishwashers', image: photo('miele/dishwasher'), art: 'dishwasher', brand: 'Miele', type: 'Dishwasher' },
       { label: 'Miele Washers', image: photo('miele/washer'), art: 'washer', brand: 'Miele', type: 'Washer' },
       { label: 'Miele Dryers', image: photo('miele/dryer'), art: 'dryer', brand: 'Miele', type: 'Dryer' },
@@ -205,17 +207,10 @@ export const miele = {
       { label: 'Miele Range Hoods', image: photo('miele/range-hood'), art: 'hood', brand: 'Miele', type: 'Hood' },
       { label: 'Miele Coffee Systems', image: photo('miele/coffee-system'), art: 'coffee', brand: 'Miele', type: 'Coffee System' },
       { label: 'Miele Refrigerators', image: photo('miele/refrigerator'), art: 'refrigerator', brand: 'Miele', type: 'Refrigerator' },
-    ],
+    ]),
   },
 
-  diagnostic: diagnostic(
-    'Expert diagnostic and troubleshooting for your Miele appliance issues.',
-    'miele', 'Miele logo on a stainless steel appliance', 'object-center',
-  ),
-
-  reviewsIntro: 'Trusted by homeowners across the Bay Area for expert Miele appliance repairs.',
-
-  faq: faq('Get answers to common questions about Miele appliance repairs in the Bay Area:', [
+  faq: faq('Miele appliance', [
     [
       'Do you offer same-day Miele repair service?',
       'Yes. We offer same-day Miele repair service across the Bay Area, including San Francisco, San Mateo, Palo Alto, and surrounding cities, based on availability.',
@@ -234,7 +229,7 @@ export const miele = {
     ],
   ]),
 
-  cta: cta('Miele', 'miele'),
+  cta: cta('Miele'),
 }
 
 // ============ Thermador ============
@@ -247,22 +242,26 @@ export const thermador = {
   },
   rating,
 
-  hero: {
-    eyebrow: 'Thermador Appliance Repair',
-    title: 'Expert Thermador Repair in the Bay\u00A0Area',
-    text: 'Locally owned and trusted in the Bay Area, our experienced technicians specialize in Thermador appliance repair. We offer same-day service and use genuine OEM parts for Thermador appliances.',
-    // Upright picture of a built-in refrigerator.
+  hero: hero({
+    brand: 'Thermador',
+    text: 'Local, experienced technicians for Thermador refrigeration, ranges, ovens, cooktops and dishwashers.',
+    // Upright picture of a built-in refrigerator, badge on the right-hand door.
     image: photo('thermador/hero'),
-    imageWidth: 1044,
-    imageHeight: 1254,
-    imageClass: FRIDGE_DOOR_BADGE,
-  },
+    width: 1044,
+    height: 1254,
+    focus: '88% 30%',
+    logos: [logo('thermador', 'Thermador', 'white')],
+  }),
 
-  trustPoints: trustPoints('Skilled in Thermador repair with years of hands-on experience'),
+  form: form('Thermador'),
+
+  diagnostic: diagnostic('Thermador'),
+
+  whyUs,
 
   services: {
-    title: 'Thermador Appliance Repair Services',
-    items: [
+    title: 'We Repair Thermador Appliances',
+    items: cards([
       { label: 'Thermador Refrigerators', image: photo('thermador/refrigerator'), art: 'refrigerator', brand: 'Thermador', type: 'Refrigerator' },
       { label: 'Thermador Ranges', image: photo('thermador/range'), art: 'range', brand: 'Thermador', type: 'Range' },
       { label: 'Thermador Ovens', image: photo('thermador/oven'), art: 'oven', brand: 'Thermador', type: 'Oven' },
@@ -271,17 +270,10 @@ export const thermador = {
       { label: 'Thermador Range Hoods', image: photo('thermador/range-hood'), art: 'hood', brand: 'Thermador', type: 'Hood' },
       { label: 'Thermador Freezers', image: photo('thermador/freezer'), art: 'freezer', brand: 'Thermador', type: 'Freezer' },
       { label: 'Thermador Wine Columns', image: photo('thermador/wine-column'), art: 'wine', brand: 'Thermador', type: 'Wine Cooler' },
-    ],
+    ]),
   },
 
-  diagnostic: diagnostic(
-    'Expert diagnostics and troubleshooting for your Thermador appliance issues.',
-    'thermador', 'Thermador logo on a stainless steel appliance', 'object-[58%_center]',
-  ),
-
-  reviewsIntro: 'Trusted by homeowners across the Bay Area for expert Thermador appliance repair.',
-
-  faq: faq('Get answers to common questions about Thermador appliance repairs in the Bay Area:', [
+  faq: faq('Thermador appliance', [
     [
       'Do you offer same-day Thermador repair service?',
       'Yes. We offer same-day service for most Thermador appliance repairs across the Bay Area, with flexible scheduling to fit your needs.',
@@ -300,7 +292,7 @@ export const thermador = {
     ],
   ]),
 
-  cta: cta('Thermador', 'thermador'),
+  cta: cta('Thermador'),
 }
 
 // ============ Viking ============
@@ -313,22 +305,26 @@ export const viking = {
   },
   rating,
 
-  hero: {
-    eyebrow: 'Viking Appliance Repair',
-    title: 'Expert Viking Repair in the Bay\u00A0Area',
-    text: 'Locally owned and operated, with experienced technicians and same-day service. We specialize in Viking appliance repair and use only genuine OEM parts for lasting, factory-quality results.',
+  hero: hero({
+    brand: 'Viking',
+    text: 'Local, experienced technicians for Viking ranges, ovens, cooktops, refrigeration and ventilation.',
     // Upright picture of a built-in refrigerator.
     image: photo('viking/hero'),
-    imageWidth: 1000,
-    imageHeight: 1241,
-    imageClass: FRIDGE,
-  },
+    width: 1000,
+    height: 1241,
+    focus: '50% 30%',
+    logos: [logo('viking', 'Viking', 'white')],
+  }),
 
-  trustPoints: trustPoints('Skilled in Viking appliance repair and diagnostics'),
+  form: form('Viking'),
+
+  diagnostic: diagnostic('Viking'),
+
+  whyUs,
 
   services: {
-    title: 'Viking Appliance Repair Services',
-    items: [
+    title: 'We Repair Viking Appliances',
+    items: cards([
       { label: 'Viking Ranges', image: photo('viking/range'), art: 'range', brand: 'Viking', type: 'Range' },
       { label: 'Viking Ovens', image: photo('viking/oven'), art: 'oven', brand: 'Viking', type: 'Oven' },
       { label: 'Viking Cooktops', image: photo('viking/cooktop'), art: 'cooktop', brand: 'Viking', type: 'Cooktop' },
@@ -337,17 +333,10 @@ export const viking = {
       { label: 'Viking Ventilation', image: photo('viking/ventilation'), art: 'hood', brand: 'Viking', type: 'Hood' },
       { label: 'Viking Dishwashers', image: photo('viking/dishwasher'), art: 'dishwasher', brand: 'Viking', type: 'Dishwasher' },
       { label: 'Viking Wine Cellars', image: photo('viking/wine-cellar'), art: 'wine', brand: 'Viking', type: 'Wine Cooler' },
-    ],
+    ]),
   },
 
-  diagnostic: diagnostic(
-    'Expert diagnostic and troubleshooting for your Viking appliances.',
-    'viking', 'Viking badge on a stainless steel appliance', 'object-[55%_center]',
-  ),
-
-  reviewsIntro: 'Trusted by homeowners across the Bay Area for expert Viking repair and lasting results.',
-
-  faq: faq('Get answers to common questions about Viking appliance repairs in the Bay Area.', [
+  faq: faq('Viking appliance', [
     [
       'Do you offer same-day Viking repair service?',
       'Yes. We offer same-day service for most Viking appliance repairs across the Bay Area, depending on availability.',
@@ -366,7 +355,7 @@ export const viking = {
     ],
   ]),
 
-  cta: cta('Viking', 'viking'),
+  cta: cta('Viking'),
 }
 
 // ============ GE Monogram ============
@@ -379,26 +368,26 @@ export const monogram = {
   },
   rating,
 
-  hero: {
-    eyebrow: 'GE Monogram Appliance Repair',
-    title: 'Expert GE Monogram Repair in the Bay\u00A0Area',
-    // Wider than the other headlines, so "Expert GE Monogram" stays on one line on desktop.
-    titleWidth: 'lg:max-w-[10.3em]',
-    text: 'Locally owned, with experienced technicians who specialize in GE Monogram appliances. Enjoy same-day service and repairs done right with genuine OEM parts for GE Monogram appliances.',
-    // Upright picture of a GE Monogram range under a brass hood; from xl up it sits further
-    // left than the refrigerators, so the whole range shows beside the form.
-    image: photo('monogram/hero'),
-    imageWidth: 1000,
-    imageHeight: 1241,
-    imageClass: 'object-[center_22%] md:object-[center_30%] lg:max-xl:object-top xl:ml-[2%] xl:![mask-image:linear-gradient(to_right,transparent,black_12%,black_70%,transparent_84%)]',
-  },
+  hero: hero({
+    brand: 'GE Monogram',
+    text: 'Local, experienced technicians for GE Monogram refrigeration, ranges, ovens, cooktops and ventilation.',
+    // Wide kitchen photo: a GE Monogram range under a brass hood.
+    image: photo('monogram/hero-wide'),
+    width: 1192,
+    height: 794,
+    focus: '42% 60%',
+    logos: [logo('monogram', 'GE Monogram', 'light')],
+  }),
 
-  trustPoints: trustPoints('Skilled in GE Monogram repair and diagnostics'),
+  form: form('GE Monogram'),
+
+  diagnostic: diagnostic('GE Monogram'),
+
+  whyUs,
 
   services: {
-    title: 'GE Monogram Appliance Repair Services',
-    // cutout: a product shot on a transparent background, shown whole on the card's panel.
-    items: [
+    title: 'We Repair GE Monogram Appliances',
+    items: cards([
       { label: 'GE Monogram Refrigerators', image: photo('monogram/refrigerator'), cutout: true, art: 'refrigerator', brand: 'GE Monogram', type: 'Refrigerator' },
       { label: 'GE Monogram Ranges', image: photo('monogram/range'), cutout: true, art: 'range', brand: 'GE Monogram', type: 'Range' },
       { label: 'GE Monogram Ovens', image: photo('monogram/oven'), cutout: true, art: 'oven', brand: 'GE Monogram', type: 'Oven' },
@@ -407,17 +396,10 @@ export const monogram = {
       { label: 'GE Monogram Ventilation', image: photo('monogram/ventilation'), art: 'hood', brand: 'GE Monogram', type: 'Hood' },
       { label: 'GE Monogram Wine Reserve', image: photo('monogram/wine-reserve'), art: 'wine', brand: 'GE Monogram', type: 'Wine Cooler' },
       { label: 'GE Monogram Ice Makers', image: photo('monogram/ice-maker'), art: 'icemaker', brand: 'GE Monogram', type: 'Ice Maker' },
-    ],
+    ]),
   },
 
-  diagnostic: diagnostic(
-    'Expert diagnostic and troubleshooting for your GE Monogram appliance issues.',
-    'monogram', 'GE Monogram logo on a stainless steel appliance', 'object-[52%_center]',
-  ),
-
-  reviewsIntro: 'Trusted by homeowners across the Bay Area for expert GE Monogram appliance repairs.',
-
-  faq: faq('Get answers to common questions about GE Monogram appliance repairs in the Bay Area:', [
+  faq: faq('GE Monogram appliance', [
     [
       'Do you offer same-day GE Monogram repair service?',
       'Yes. We offer same-day GE Monogram repair service throughout the Bay Area, subject to availability, to get your appliance back up and running quickly.',
@@ -436,8 +418,7 @@ export const monogram = {
     ],
   ]),
 
-  // The GE Monogram badge sits right of centre in the right-hand photo.
-  cta: cta('GE Monogram', 'monogram', { rightClass: 'object-[85%_center]' }),
+  cta: cta('GE Monogram'),
 }
 
 // ============ La Cornue ============
@@ -450,40 +431,37 @@ export const laCornue = {
   },
   rating,
 
-  hero: {
-    eyebrow: 'La Cornue Appliance Repair',
-    title: 'Expert La\u00A0Cornue Repair in the Bay\u00A0Area',
-    text: 'Locally owned, with experienced technicians who specialize in La Cornue appliances. We provide same-day service and use genuine OEM parts for La Cornue ranges, ovens, cooktops, range hoods, and ventilation systems.',
+  hero: hero({
+    brand: 'La\u00A0Cornue',
+    text: 'Local, experienced technicians for La Cornue Château and CornuFé ranges, ovens, cooktops and hoods.',
     // Upright picture of a range and hood.
     image: photo('la-cornue/hero'),
-    imageWidth: 1000,
-    imageHeight: 1241,
-    imageClass: 'object-[center_68%] md:object-[center_70%] lg:max-xl:object-[center_62%] xl:ml-[9%]',
-  },
+    width: 1000,
+    height: 1241,
+    focus: '50% 70%',
+    logos: [logo('lacornue', 'La Cornue', 'white')],
+  }),
 
-  trustPoints: trustPoints('Skilled, factory-level expertise with La Cornue appliances'),
+  form: form('La Cornue'),
+
+  diagnostic: diagnostic('La Cornue'),
+
+  whyUs,
 
   services: {
-    title: 'La Cornue Appliance Repair Services',
+    title: 'We Repair La Cornue Appliances',
     columns: 3,
-    items: [
-      { label: 'La Cornue Château Ranges', image: photo('la-cornue/chateau-range'), art: 'chateau', accent: BRASS, brand: 'La Cornue', type: 'Range' },
-      { label: 'La Cornue CornuFé Ranges', image: photo('la-cornue/cornufe-range'), art: 'range', accent: BRASS, brand: 'La Cornue', type: 'Range' },
-      { label: 'La Cornue Ovens', image: photo('la-cornue/oven'), art: 'oven', accent: BRASS, brand: 'La Cornue', type: 'Oven' },
-      { label: 'La Cornue Cooktops', image: photo('la-cornue/cooktop'), art: 'cooktop', accent: BRASS, brand: 'La Cornue', type: 'Cooktop' },
+    items: cards([
+      { label: 'La Cornue Château Ranges', image: photo('la-cornue/chateau-range'), art: 'chateau', brand: 'La Cornue', type: 'Range' },
+      { label: 'La Cornue CornuFé Ranges', image: photo('la-cornue/cornufe-range'), art: 'range', brand: 'La Cornue', type: 'Range' },
+      { label: 'La Cornue Ovens', image: photo('la-cornue/oven'), art: 'oven', brand: 'La Cornue', type: 'Oven' },
+      { label: 'La Cornue Cooktops', image: photo('la-cornue/cooktop'), art: 'cooktop', brand: 'La Cornue', type: 'Cooktop' },
       { label: 'La Cornue Range Hoods', image: photo('la-cornue/range-hood'), art: 'hoodBell', brand: 'La Cornue', type: 'Hood' },
       { label: 'La Cornue Ventilation', image: photo('la-cornue/ventilation'), art: 'ventInsert', brand: 'La Cornue', type: 'Hood' },
-    ],
+    ]),
   },
 
-  diagnostic: diagnostic(
-    'Expert diagnostic and troubleshooting for your La Cornue appliance issues.',
-    'la-cornue', 'La Cornue nameplate on a range', 'object-center',
-  ),
-
-  reviewsIntro: 'Trusted by homeowners across the Bay Area for expert La Cornue appliance repairs.',
-
-  faq: faq('Get answers to common questions about La Cornue appliance repairs in the Bay Area:', [
+  faq: faq('La Cornue appliance', [
     [
       'Do you repair La Cornue ranges in the Bay Area?',
       'Yes. We specialize in the repair and service of all La Cornue ranges, including the Château and CornuFé collections, throughout the Bay Area.',
@@ -502,5 +480,5 @@ export const laCornue = {
     ],
   ]),
 
-  cta: cta('La Cornue', 'la-cornue'),
+  cta: cta('La Cornue'),
 }

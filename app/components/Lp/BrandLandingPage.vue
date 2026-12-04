@@ -13,247 +13,273 @@
 
     <main>
       <!-- ============ Hero ============ -->
-      <section class="relative overflow-hidden bg-white">
-        <!-- Phones: the photo as a wide picture above the headline (centred on its hotspot). -->
-        <div v-if="page.hero.image" class="md:hidden relative aspect-[16/10] sm:aspect-[2/1] overflow-hidden bg-[#F6F2EB]" aria-hidden="true">
+      <!-- White copy over the photo, darkened by a gradient on the copy's side ("strong" for
+           bright photos). Phones: the photo behind the copy, fading into the navy the form
+           sits on. Desktop: the photo fills the section; an upright picture is shown whole
+           between the copy and the form, over a blurred copy of itself. -->
+      <section class="relative overflow-hidden bg-[#0E1C27] text-white">
+        <div v-if="page.hero.image" class="absolute inset-x-0 top-0 h-[31rem] sm:h-[29rem] lg:inset-y-0 lg:h-auto" aria-hidden="true">
+          <template v-if="upright">
+            <img
+              :src="page.hero.image"
+              alt=""
+              :width="page.hero.imageWidth"
+              :height="page.hero.imageHeight"
+              loading="lazy"
+              decoding="async"
+              class="hidden lg:block absolute inset-0 w-full h-full object-cover blur-2xl scale-110"
+              :style="page.hero.imageStyle"
+            />
+            <img
+              :src="page.hero.image"
+              alt=""
+              :width="page.hero.imageWidth"
+              :height="page.hero.imageHeight"
+              loading="eager"
+              fetchpriority="high"
+              decoding="async"
+              class="absolute inset-0 w-full h-full object-cover lg:left-[30%] xl:left-[33%] lg:w-auto lg:max-w-none lg:[mask-image:linear-gradient(to_right,transparent,black_18%,black_70%,transparent)]"
+              :style="page.hero.imageStyle"
+            />
+          </template>
           <img
+            v-else
             :src="page.hero.image"
             alt=""
             :width="page.hero.imageWidth"
             :height="page.hero.imageHeight"
             loading="eager"
             fetchpriority="high"
-            decoding="async"
-            class="w-full h-full object-cover"
-            :class="page.hero.imageClass"
-            :style="page.hero.imageStyle"
-          />
-          <div class="absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-white to-transparent"></div>
-        </div>
-
-        <!-- Tablets and up: the photo (an upright picture of one appliance) as a full-height
-             column on the right. -->
-        <div v-if="page.hero.image" class="hidden md:block absolute top-0 right-0 h-full w-[45%] lg:w-[64%] overflow-hidden" aria-hidden="true">
-          <!-- From xl up the appliance is shown whole, between the headline and the form, over a
-               blurred copy of itself that fills the rest of the panel (behind the form); below
-               xl the picture fills the panel. -->
-          <img
-            :src="page.hero.image"
-            alt=""
-            :width="page.hero.imageWidth"
-            :height="page.hero.imageHeight"
-            loading="lazy"
-            decoding="async"
-            class="hidden xl:block absolute inset-0 w-full h-full object-cover blur-2xl scale-125"
-            :style="page.hero.imageStyle"
-          />
-          <img
-            :src="page.hero.image"
-            alt=""
-            :width="page.hero.imageWidth"
-            :height="page.hero.imageHeight"
-            loading="eager"
-            fetchpriority="high"
-            decoding="async"
-            class="relative w-full h-full object-cover xl:w-auto xl:max-w-none xl:[mask-image:linear-gradient(to_right,transparent,black_12%,black_80%,transparent)]"
-            :class="page.hero.imageClass"
-            :style="page.hero.imageStyle"
-          />
-          <div class="absolute inset-y-0 left-0 w-1/2 lg:w-[38%] xl:w-[26%] bg-gradient-to-r from-white via-white/70 to-transparent"></div>
-        </div>
-
-        <div class="relative mx-auto max-w-screen-xl px-5 sm:px-6 lg:px-8 pt-6 pb-9 md:pt-10 md:pb-12 lg:py-14 xl:py-[4.5rem] grid lg:grid-cols-12 gap-6 lg:gap-8 items-center">
-          <!-- Below lg the hero is one column: text, button and form share the same edges
-               (on tablets that column sits left of the photo). -->
-          <div class="w-full md:max-lg:max-w-[52%] lg:col-span-7 xl:col-span-6">
-            <p class="flex items-center gap-4 font-montserrat text-[10px] lg:text-[11px] font-semibold uppercase tracking-[0.3em] text-brass-dark max-lg:text-[#7A5E33]">
-              {{ page.hero.eyebrow }}
-              <span class="h-px w-12 lg:w-16 bg-brass/70 max-[359px]:hidden" aria-hidden="true"></span>
-            </p>
-            <h1 :class="[lpHeadline, page.hero.titleWidth || 'lg:max-w-[9.6em]', 'mt-3 lg:mt-4 max-w-[10.5em] text-primary text-[2rem] max-[359px]:text-[1.85rem] min-[390px]:text-[2.15rem] sm:text-[2.75rem] md:max-lg:text-[2.25rem] lg:text-[2.9rem] xl:text-[3.25rem] leading-[1.07]']">
-              <LpText :text="page.hero.title" />
-            </h1>
-            <!-- The space is written out: the compiler drops a line break between two tags. -->
-            <p class="mt-4 lg:mt-5 max-w-[30rem] lg:max-xl:max-w-[25rem] text-[15px] lg:text-base leading-relaxed text-primary/85">
-              <template v-if="page.hero.lead"><span class="font-semibold text-primary"><LpText :text="page.hero.lead" /></span>{{ ' ' }}</template><LpText :text="page.hero.text" />
-            </p>
-
-            <ul class="mt-4 lg:mt-5 lg:max-xl:max-w-[25rem] flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[11.5px] lg:text-[13px] text-primary/85">
-              <li class="flex items-center gap-2">
-                <LpStars size="w-3.5 h-3.5 lg:w-4 lg:h-4" :label="`${rating.value} out of 5 stars`" />
-                {{ rating.value }} Google Rating
-              </li>
-              <!-- A divider is dropped at the widths where the item after it wraps to a new line. -->
-              <li class="h-3 w-px bg-primary/25 max-[359px]:hidden" aria-hidden="true"></li>
-              <li class="max-[359px]:basis-full">Licensed &amp; Insured</li>
-              <li class="h-3 w-px bg-primary/25 max-[519px]:hidden md:max-xl:hidden" aria-hidden="true"></li>
-              <li class="max-[519px]:basis-full md:max-xl:basis-full">OEM Parts &amp; Repair Warranty</li>
-            </ul>
-
-            <div class="mt-5 lg:mt-8 flex flex-col lg:flex-row gap-3">
-              <!-- Desktop only: on mobile the form sits right below, so this would just scroll a few px. -->
-              <button type="button" :class="[lpBrandBtnSolid, 'max-lg:hidden h-[52px] px-6 text-[15px]']" data-cta="lp-schedule" @click="onSchedule('hero')">
-                <LpIcon name="calendar" class="w-[18px] h-[18px]" />
-                Schedule Service
-              </button>
-              <a :href="`tel:${phone.tel}`" :class="[lpBrandBtnOutline, 'h-[50px] lg:h-[52px] px-6 text-[15px]']" data-cta="lp-call" @click="onCall('hero')">
-                <LpIcon name="phone" class="w-[17px] h-[17px] fill-primary" />
-                Call Now
-              </a>
-            </div>
-          </div>
-
-          <!-- Lead form: beside the hero text on desktop, right under it on mobile (an on-page
-               form, not a pop-up). Every Schedule button scrolls here. -->
-          <div
-            id="lp-form"
-            class="w-full md:max-lg:max-w-[52%] lg:col-span-5 xl:col-span-4 xl:col-start-9 scroll-mt-20 lg:scroll-mt-24 rounded-2xl transition-shadow duration-500"
-            :class="formFlash && 'ring-4 ring-brass/60 ring-offset-4'"
-          >
-            <LpLeadForm id-prefix="hero" location="hero" compact :phone="phone" :services="page.services.items" :variant="page.key" @call="onCall" @submitted="onSubmitted" />
-          </div>
-        </div>
-      </section>
-
-      <!-- ============ Trust bar ============ -->
-      <section id="why-us" class="scroll-mt-20 bg-[#F6F2EB]" aria-label="Why choose Easy Fix Appliance">
-        <ul class="mx-auto max-w-screen-xl px-5 sm:px-6 lg:px-8 py-8 lg:py-10 grid grid-cols-2 lg:grid-cols-4 gap-x-5 gap-y-7 lg:gap-0">
-          <li
-            v-for="(t, i) in page.trustPoints"
-            :key="t.title"
-            class="flex flex-col items-start gap-3 lg:px-4 xl:px-7 lg:first:pl-0 lg:last:pr-0"
-            :class="i > 0 && 'lg:border-l lg:border-brass/30'"
-          >
-            <span class="flex items-center justify-center shrink-0 w-11 h-11 lg:w-12 lg:h-12 rounded-full bg-[#ECE4D6] text-brass-dark">
-              <LpIcon :name="t.icon" class="w-6 h-6" />
-            </span>
-            <span>
-              <span class="block font-montserrat font-semibold text-[14.5px] lg:text-[14px] xl:text-[1rem] leading-snug text-primary"><LpText :text="t.title" /></span>
-              <span class="mt-1.5 block text-[13px] lg:text-sm leading-snug text-gray-600 text-balance"><LpText :text="t.text" /></span>
-            </span>
-          </li>
-        </ul>
-      </section>
-
-      <!-- ============ Services ============ -->
-      <section id="services" class="scroll-mt-20 mx-auto max-w-screen-xl px-5 sm:px-6 lg:px-8 py-12 lg:py-20">
-        <h2 :class="[lpBrandTitle, 'mx-auto max-w-3xl']"><LpText :text="page.services.title" /></h2>
-
-        <ul class="mt-7 lg:mt-12 grid grid-cols-2 gap-3 sm:gap-4 lg:gap-6" :class="page.services.columns === 3 ? 'md:grid-cols-3 mx-auto max-w-5xl' : 'md:grid-cols-4'">
-          <li v-for="s in page.services.items" :key="s.label" class="overflow-hidden rounded-xl border border-primary/10 bg-white shadow-[0_1px_2px_rgba(10,35,51,0.05)]">
-            <!-- Photos are wide (2:1); the drawings get a taller panel. -->
-            <div class="flex items-center justify-center bg-[#F6F2EB]" :class="photoCards ? 'aspect-[2/1]' : 'aspect-[16/10]'">
-              <img v-if="photoCards" :src="s.image" alt="" width="640" height="320" loading="lazy" decoding="async" class="w-full h-full" :class="s.cutout ? 'object-contain p-3 lg:p-4 drop-shadow-[0_6px_8px_rgba(0,0,0,0.12)]' : 'object-cover'" :style="s.imageStyle" />
-              <LpApplianceArt v-else :name="s.art" :accent="s.accent" class="h-[86%] w-auto text-primary" />
-            </div>
-            <p class="flex items-center justify-center min-h-[3.5rem] lg:min-h-[3.75rem] px-2 md:max-lg:px-1 py-2 text-center font-headline font-semibold text-[0.94rem] max-[343px]:text-[0.84rem] min-[430px]:text-[1rem] xl:text-[1.1rem] leading-[1.2] text-primary text-balance" :class="page.services.columns !== 3 && 'md:max-lg:text-[0.875rem]'">
-              <LpText :text="s.label" />
-            </p>
-          </li>
-        </ul>
-      </section>
-
-      <!-- ============ Brands + $99 diagnostic ============ -->
-      <section id="brands" class="scroll-mt-20 bg-[#F6F2EB] grid lg:grid-cols-2" aria-labelledby="lp-pricing">
-        <!-- Close-up of the brand's badge on an appliance. -->
-        <div class="relative overflow-hidden bg-ink min-h-[150px] sm:min-h-[190px] lg:min-h-[270px]">
-          <img
-            v-if="page.diagnostic.image"
-            :src="page.diagnostic.image"
-            :alt="page.diagnostic.imageAlt"
-            :width="page.diagnostic.imageWidth"
-            :height="page.diagnostic.imageHeight"
-            loading="lazy"
             decoding="async"
             class="absolute inset-0 w-full h-full object-cover"
-            :class="page.diagnostic.imageClass"
-            :style="page.diagnostic.imageStyle"
+            :style="page.hero.imageStyle"
           />
+          <div class="absolute inset-0" :class="overlay"></div>
+          <div class="lg:hidden absolute inset-x-0 bottom-0 h-32 bg-gradient-to-b from-transparent to-[#0E1C27]"></div>
         </div>
 
-        <div class="flex items-center px-5 sm:px-6 lg:px-14 xl:px-16 py-9 lg:py-12">
-          <div class="max-w-lg">
-            <h2 id="lp-pricing" :class="[lpHeadline, 'text-[1.9rem] sm:text-[2.2rem] lg:text-[2.6rem] leading-[1.05] text-primary']">
-              {{ page.diagnostic.title }}
-            </h2>
-            <p class="mt-3.5 lg:mt-5 flex items-center gap-2.5 font-montserrat font-semibold text-[15px] lg:text-[17px] text-primary">
-              <span class="flex items-center justify-center shrink-0 w-5 h-5 lg:w-6 lg:h-6 rounded-full bg-brass text-white">
-                <LpIcon name="check" class="w-3 h-3 lg:w-3.5 lg:h-3.5 [stroke-width:3]" />
-              </span>
-              {{ page.diagnostic.highlight }}
+        <div class="relative mx-auto max-w-screen-xl px-5 sm:px-6 lg:px-8 pt-9 pb-20 sm:pt-12 lg:pt-16 lg:pb-28 xl:pt-20 xl:pb-32 grid lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+          <div class="lg:col-span-7 [text-shadow:0_1px_12px_rgba(0,0,0,0.25)]">
+            <p class="flex items-center gap-3 font-montserrat text-[11px] lg:text-[12px] font-semibold uppercase tracking-[0.18em] text-white/90">
+              {{ page.hero.eyebrow }}
+              <span class="h-0.5 w-10 rounded bg-rust-light" aria-hidden="true"></span>
             </p>
-            <p class="mt-2 lg:mt-2.5 text-[15px] lg:text-[17px] leading-relaxed text-gray-700 text-balance">{{ page.diagnostic.text }}</p>
+            <h1 :class="[lpHeadline, 'mt-3 lg:mt-4 max-w-[15em] text-[2.05rem] max-[359px]:text-[1.8rem] sm:text-[2.6rem] lg:text-[2.75rem] xl:text-[3.2rem] leading-[1.1]']">
+              <LpText :text="page.hero.title" />
+            </h1>
+            <p class="mt-4 lg:mt-5 max-w-[34rem] text-[15.5px] lg:text-[17px] leading-relaxed text-white/90"><LpText :text="page.hero.text" /></p>
+
+            <ul v-if="page.hero.features?.length" class="mt-6 lg:mt-8 flex flex-wrap gap-x-6 gap-y-4 lg:gap-x-8">
+              <li v-for="f in page.hero.features" :key="f.label" class="flex items-center gap-2.5">
+                <span class="flex items-center justify-center shrink-0 w-9 h-9 rounded-full border border-rust-light/80 text-rust-light">
+                  <LpIcon :name="f.icon" class="w-[18px] h-[18px]" />
+                </span>
+                <span class="max-w-[7.5rem] font-montserrat font-semibold text-[12.5px] leading-tight text-white">{{ f.label }}</span>
+              </li>
+            </ul>
+
+            <ul v-if="page.hero.logos?.length" class="mt-7 lg:mt-9 flex flex-wrap items-center gap-x-5 gap-y-3" aria-label="Brands we repair">
+              <li v-for="(l, i) in page.hero.logos" :key="l.src" class="flex items-center gap-5">
+                <span v-if="i > 0" class="h-7 w-px bg-white/40" aria-hidden="true"></span>
+                <span :class="l.style === 'light' && 'rounded bg-white/95 px-2 py-1'">
+                  <img
+                    :src="l.src"
+                    :alt="l.alt"
+                    :width="l.width"
+                    :height="l.height"
+                    loading="eager"
+                    decoding="async"
+                    class="h-7 lg:h-8 w-auto"
+                    :class="l.style === 'white' && 'brightness-0 invert'"
+                  />
+                </span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Lead form: beside the copy on desktop, right under it on phones. Every Schedule
+               button scrolls here. -->
+          <div
+            id="lp-form"
+            class="w-full max-w-xl lg:col-span-5 xl:col-span-4 xl:col-start-9 scroll-mt-20 lg:scroll-mt-24 rounded-2xl transition-shadow duration-500 [text-shadow:none]"
+            :class="formFlash && 'ring-4 ring-rust-light/70 ring-offset-4 ring-offset-[#0E1C27]'"
+          >
+            <LpLeadForm
+              id-prefix="hero"
+              location="hero"
+              compact
+              :phone="phone"
+              :services="page.services.items"
+              :variant="page.key"
+              :title="page.form.title"
+              :subtitle="page.form.subtitle"
+              :button-label="page.form.button"
+              @call="onCall"
+              @submitted="onSubmitted"
+            />
           </div>
         </div>
+      </section>
+
+      <!-- ============ $99 diagnostic ============ -->
+      <section class="relative z-10 -mt-10 lg:-mt-14 mx-auto max-w-screen-xl px-5 sm:px-6 lg:px-8" aria-labelledby="lp-pricing">
+        <div class="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6 lg:gap-8 rounded-xl border border-primary/10 bg-[#F8F4EE] px-5 py-5 sm:px-7 lg:px-10 lg:py-6 shadow-[0_10px_30px_rgba(10,35,51,0.12)]">
+          <div class="flex items-center gap-4 sm:gap-6 lg:gap-8 shrink-0">
+            <span class="flex items-center justify-center shrink-0 w-12 h-12 lg:w-14 lg:h-14 rounded-full border-2 border-rust text-rust">
+              <LpIcon name="tools" class="w-6 h-6 lg:w-7 lg:h-7" />
+            </span>
+            <span class="hidden sm:block h-12 w-px bg-primary/15" aria-hidden="true"></span>
+            <h2 id="lp-pricing" :class="[lpHeadline, 'text-[1.8rem] lg:text-[2.3rem] leading-none text-primary whitespace-nowrap']">
+              <span v-if="diagnosticTitle.price" class="text-rust">{{ diagnosticTitle.price }}</span>
+              {{ diagnosticTitle.rest }}
+            </h2>
+          </div>
+          <p class="text-[14px] lg:text-[15.5px] leading-relaxed text-primary/80 text-balance"><LpText :text="page.diagnostic.text" /></p>
+        </div>
+      </section>
+
+      <!-- ============ Why choose us ============ -->
+      <section id="why-us" class="scroll-mt-20 mx-auto max-w-screen-xl px-5 sm:px-6 lg:px-8 pt-12 pb-11 lg:pt-16 lg:pb-14">
+        <h2 :class="lpBrandTitle"><LpText :text="page.whyUs.title" /></h2>
+        <ul class="mt-7 lg:mt-9 mx-auto max-w-5xl grid grid-cols-2 lg:grid-cols-4 gap-y-6">
+          <li
+            v-for="(w, i) in page.whyUs.items"
+            :key="w.label"
+            class="flex items-center justify-center gap-3 px-2 lg:px-4"
+            :class="i > 0 && 'lg:border-l lg:border-primary/15'"
+          >
+            <LpIcon :name="w.icon" class="w-8 h-8 lg:w-9 lg:h-9 shrink-0 text-rust" />
+            <span class="max-w-[8.5rem] font-montserrat font-semibold text-[13.5px] lg:text-[15px] leading-tight text-primary">{{ w.label }}</span>
+          </li>
+        </ul>
       </section>
 
       <!-- ============ Reviews ============ -->
-      <LpReviews roomy class="mx-auto max-w-screen-xl px-5 sm:px-6 lg:px-8 py-12 lg:py-20" :rating="rating" :reviews="displayedReviews" :intro="page.reviewsIntro" />
+      <section id="reviews" class="scroll-mt-20 bg-[#F6F2EB]" aria-label="Customer reviews">
+        <div class="mx-auto max-w-screen-xl px-5 sm:px-6 lg:px-8 py-8 lg:py-10 flex flex-col lg:flex-row lg:items-center gap-6 lg:gap-12">
+          <div class="shrink-0 flex flex-col items-center lg:items-start lg:pr-12 lg:border-r lg:border-primary/15">
+            <p class="flex items-center gap-3">
+              <span :class="[lpHeadline, 'text-[2.4rem] lg:text-[2.75rem] leading-none text-primary']">{{ rating.value }}</span>
+              <LpStars size="w-6 h-6" :label="`${rating.value} out of 5 stars`" />
+            </p>
+            <p class="mt-1.5 text-[13px] lg:text-sm text-gray-600">from {{ rating.count }} Google reviews</p>
+          </div>
 
-      <!-- ============ FAQ ============ -->
-      <section id="faq" class="scroll-mt-20 bg-cream border-t border-primary/5">
-        <div class="mx-auto max-w-screen-xl px-5 sm:px-6 lg:px-8 py-12 lg:py-20">
-          <p class="flex justify-center">
-            <span class="inline-flex items-center gap-3 rounded-full border border-brass/30 bg-white px-4 py-1.5 font-montserrat text-[9px] lg:text-[10px] font-semibold uppercase tracking-[0.28em] text-primary">
-              <span class="w-1 h-1 rounded-full bg-brass" aria-hidden="true"></span>
-              {{ page.faq.eyebrow }}
-              <span class="w-1 h-1 rounded-full bg-brass" aria-hidden="true"></span>
-            </span>
-          </p>
-          <h2 :class="[lpBrandTitle, 'mt-4 flex items-center justify-center gap-5']">
-            <span class="hidden sm:block w-12 lg:w-16 h-px bg-brass/70" aria-hidden="true"></span>
-            <span>{{ page.faq.title }} <em class="italic text-brass-dark">{{ page.faq.titleAccent }}</em></span>
-            <span class="hidden sm:block w-12 lg:w-16 h-px bg-brass/70" aria-hidden="true"></span>
-          </h2>
-          <p class="mt-2 lg:mt-3 mx-auto max-w-md lg:max-w-none text-center text-[13px] lg:text-[15px] text-gray-600 text-balance"><LpText :text="page.faq.intro" /></p>
-
-          <div class="mt-7 lg:mt-10 grid lg:grid-cols-2 gap-3 lg:gap-5">
-            <div v-for="f in page.faq.items" :key="f.q" class="flex items-start gap-3.5 lg:gap-5 rounded-xl border border-primary/10 bg-white p-4 sm:p-5 lg:p-6 shadow-[0_1px_2px_rgba(10,35,51,0.05)]">
-              <span class="flex items-center justify-center shrink-0 w-10 h-10 lg:w-12 lg:h-12 rounded-full bg-[#F6F2EB] text-brass-dark">
-                <LpIcon :name="f.icon" class="w-5 h-5 lg:w-6 lg:h-6" />
-              </span>
-              <div>
-                <h3 class="font-montserrat font-semibold text-[15px] lg:text-[17px] leading-snug text-primary text-balance"><LpText :text="f.q" /></h3>
-                <p class="mt-1.5 text-[13.5px] lg:text-[15px] leading-relaxed text-gray-600"><LpText :text="f.a" /></p>
-              </div>
+          <figure v-if="activeReview" class="flex-1 flex items-start gap-3 lg:gap-4 min-h-[6.5rem]" aria-live="polite">
+            <LpIcon name="quote" class="w-7 h-7 shrink-0 text-rust/70" />
+            <div>
+              <blockquote class="italic text-[15px] lg:text-[17px] leading-relaxed text-primary/90 [overflow-wrap:anywhere]">“{{ activeReview.excerpt }}”</blockquote>
+              <figcaption class="mt-2 text-[13px] text-gray-600">— {{ activeReview.author }}</figcaption>
             </div>
+          </figure>
+
+          <div v-if="displayedReviews.length > 1" class="flex justify-center gap-2.5 shrink-0">
+            <button
+              v-for="dir in [-1, 1]"
+              :key="dir"
+              type="button"
+              class="flex items-center justify-center w-11 h-11 rounded-full border border-primary/20 bg-white text-primary transition-colors hover:border-rust hover:text-rust focus:outline-none focus-visible:ring-2 focus-visible:ring-rust"
+              :aria-label="dir < 0 ? 'Previous review' : 'Next review'"
+              @click="moveReview(dir)"
+            >
+              <LpIcon name="chevron" class="w-4 h-4" :class="dir < 0 ? 'rotate-90' : '-rotate-90'" />
+            </button>
           </div>
         </div>
       </section>
 
-      <!-- ============ Bottom CTA ============ -->
-      <section id="contact" class="scroll-mt-20 relative overflow-hidden bg-ink text-white" aria-labelledby="lp-final-cta">
-        <!-- From lg up, a photo at each end that fades into the ink. -->
-        <template v-for="side in ['left', 'right']" :key="side">
-          <div v-if="page.cta[side].src" class="hidden lg:block absolute inset-y-0 w-[24%] xl:w-[27%]" :class="side === 'left' ? 'left-0' : 'right-0'" aria-hidden="true">
-            <img :src="page.cta[side].src" alt="" :width="page.cta[side].w" :height="page.cta[side].h" loading="lazy" decoding="async" class="w-full h-full object-cover" :class="side === 'left' ? 'object-left' : page.cta.right.class" :style="page.cta[side].style" />
-            <div class="absolute inset-0" :class="side === 'left' ? 'bg-gradient-to-r from-ink/10 via-ink/55 to-ink' : 'bg-gradient-to-l from-ink/10 via-ink/55 to-ink'"></div>
-          </div>
-        </template>
-        <div class="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-brass to-transparent" aria-hidden="true"></div>
+      <!-- ============ Services ============ -->
+      <section id="services" class="scroll-mt-20 mx-auto max-w-screen-xl px-5 sm:px-6 lg:px-8 py-12 lg:py-16">
+        <h2 :class="[lpBrandTitle, 'mx-auto max-w-3xl']"><LpText :text="page.services.title" /></h2>
+        <ul class="mt-7 lg:mt-10 grid grid-cols-2 gap-3 sm:gap-4 lg:gap-5" :class="page.services.columns === 3 ? 'md:grid-cols-3 mx-auto max-w-5xl' : 'md:grid-cols-4'">
+          <li
+            v-for="s in page.services.items"
+            :key="s.label"
+            class="relative overflow-hidden rounded-xl aspect-[4/3] shadow-[0_6px_18px_rgba(10,35,51,0.12)]"
+            :class="s.cutout || !s.image ? 'bg-[radial-gradient(circle_at_50%_35%,#5B6B78,#22313D_75%)]' : 'bg-[#22313D]'"
+          >
+            <img
+              v-if="s.image"
+              :src="s.image"
+              alt=""
+              loading="lazy"
+              decoding="async"
+              class="absolute inset-0 w-full h-full"
+              :class="s.cutout ? 'object-contain px-4 pt-3 pb-12 lg:px-6 lg:pb-14 drop-shadow-[0_8px_10px_rgba(0,0,0,0.35)]' : 'object-cover'"
+              :style="s.imageStyle"
+            />
+            <LpIcon v-else :name="s.icon" class="absolute left-1/2 top-[38%] -translate-x-1/2 -translate-y-1/2 w-16 h-16 text-white/35" />
+            <div class="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-black/80 via-black/35 to-transparent" aria-hidden="true"></div>
+            <p class="absolute inset-x-0 bottom-0 flex items-end gap-2.5 p-3 lg:p-4 text-white">
+              <LpIcon :name="s.icon" class="w-6 h-6 lg:w-7 lg:h-7 shrink-0" />
+              <span class="font-montserrat font-semibold text-[13px] sm:text-[14px] lg:text-[15px] leading-tight text-balance"><LpText :text="s.label" /></span>
+            </p>
+          </li>
+        </ul>
+      </section>
 
-        <div class="relative mx-auto max-w-screen-xl px-5 sm:px-6 lg:px-8 py-12 lg:py-[4.5rem] text-center">
-          <h2 id="lp-final-cta" :class="[lpHeadline, 'mx-auto max-w-2xl lg:max-w-none text-[1.6rem] sm:text-[1.9rem] lg:text-[2.25rem] leading-[1.15] text-balance']">
-            <LpText :text="page.cta.title" />
-          </h2>
-          <p class="mt-2.5 lg:mt-3 mx-auto max-w-md xl:max-w-none text-[14px] lg:text-[17px] leading-relaxed text-white/80 text-balance"><LpText :text="page.cta.text" /></p>
-          <div class="mt-6 lg:mt-8 flex flex-col sm:flex-row sm:justify-center gap-3">
+      <!-- ============ FAQ ============ -->
+      <section id="faq" class="scroll-mt-20 bg-[#F4F2EE]">
+        <div class="mx-auto max-w-screen-xl px-5 sm:px-6 lg:px-8 py-12 lg:py-16 grid lg:grid-cols-12 gap-7 lg:gap-12">
+          <div class="lg:col-span-4">
+            <h2 :class="[lpHeadline, 'text-[1.6rem] sm:text-[1.9rem] lg:text-[2.2rem] leading-[1.15] text-primary text-balance']"><LpText :text="page.faq.title" /></h2>
+            <p v-if="page.faq.intro" class="mt-3 text-[14px] lg:text-[15px] leading-relaxed text-gray-600"><LpText :text="page.faq.intro" /></p>
+          </div>
+          <div class="lg:col-span-8 space-y-2.5">
+            <details v-for="f in page.faq.items" :key="f.q" class="group rounded-lg border border-primary/10 bg-white shadow-[0_1px_2px_rgba(10,35,51,0.05)]">
+              <summary class="flex items-center justify-between gap-4 cursor-pointer list-none px-4 lg:px-5 py-3.5 font-montserrat font-semibold text-[14px] lg:text-[15px] leading-snug text-primary [&::-webkit-details-marker]:hidden">
+                <LpText :text="f.q" />
+                <LpIcon name="plus" class="w-4 h-4 shrink-0 text-primary/70 transition-transform group-open:rotate-45" />
+              </summary>
+              <p class="px-4 lg:px-5 pb-4 -mt-0.5 text-[14px] lg:text-[15px] leading-relaxed text-gray-600"><LpText :text="f.a" /></p>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ Closing band ============ -->
+      <section id="contact" class="scroll-mt-20 relative overflow-hidden bg-[#13283A] text-white" aria-labelledby="lp-final-cta">
+        <img
+          v-if="page.cta.image"
+          :src="page.cta.image"
+          alt=""
+          loading="lazy"
+          decoding="async"
+          class="absolute inset-0 w-full h-full object-cover opacity-25"
+          :style="page.cta.imageStyle"
+          aria-hidden="true"
+        />
+        <!-- Bay Area hills -->
+        <svg v-else class="absolute inset-x-0 bottom-0 w-full h-2/3 text-white/[0.06]" viewBox="0 0 1440 200" preserveAspectRatio="none" aria-hidden="true">
+          <path fill="currentColor" d="M0 200V120l90-38 110 30 140-62 120 44 110-26 150 58 130-70 140 50 120-34 120 40 110-24v152z" />
+          <path fill="currentColor" d="M0 200v-40l140-30 160 26 170-44 150 34 180-38 160 40 170-30 160 24 150-20v78z" />
+        </svg>
+
+        <div class="relative mx-auto max-w-screen-xl px-5 sm:px-6 lg:px-8 py-10 lg:py-12 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-7">
+          <div class="flex items-start gap-4 lg:gap-6">
+            <LpIcon name="truck" class="hidden sm:block w-12 h-12 lg:w-14 lg:h-14 shrink-0 text-white/85" />
+            <div>
+              <h2 id="lp-final-cta" :class="[lpHeadline, 'text-[1.5rem] sm:text-[1.75rem] lg:text-[2rem] leading-[1.2] text-balance']"><LpText :text="page.cta.title" /></h2>
+              <p class="mt-2 max-w-xl text-[14.5px] lg:text-[16px] leading-relaxed text-white/80 text-balance"><LpText :text="page.cta.text" /></p>
+            </div>
+          </div>
+          <div class="flex flex-col items-stretch sm:items-center gap-3 shrink-0">
             <button
               type="button"
-              class="inline-flex items-center justify-center gap-2.5 min-h-[52px] py-2 px-3 min-[400px]:px-6 lg:px-7 rounded-md bg-white text-ink font-montserrat font-semibold text-[13px] min-[400px]:text-[15px] leading-tight transition-colors duration-300 hover:bg-brass hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-brass-light focus-visible:ring-offset-2 focus-visible:ring-offset-ink"
+              :class="[lpBrandBtnSolid, 'min-h-[52px] px-8 text-[15px]']"
               data-cta="lp-schedule"
               @click="onSchedule('footer')"
             >
-              <LpIcon name="calendar" class="w-[18px] h-[18px] shrink-0 max-[359px]:hidden" />
-              <LpText :text="page.cta.schedule" />
+              <LpText :text="page.cta.button" />
+              <LpIcon name="arrow" class="w-4 h-4" />
             </button>
             <a
               :href="`tel:${phone.tel}`"
-              class="inline-flex items-center justify-center gap-2.5 min-h-[52px] py-2 px-6 lg:px-7 rounded-md border border-white/50 text-white font-montserrat font-semibold text-[15px] transition-colors duration-300 hover:border-brass-light hover:text-brass-light focus:outline-none focus-visible:ring-2 focus-visible:ring-brass-light focus-visible:ring-offset-2 focus-visible:ring-offset-ink"
+              class="inline-flex items-center justify-center gap-2.5 py-1.5 font-montserrat font-semibold text-[17px] text-white transition-colors hover:text-rust-light focus:outline-none focus-visible:ring-2 focus-visible:ring-rust-light rounded"
               data-cta="lp-call"
               @click="onCall('footer')"
             >
-              <LpIcon name="phone" class="w-[17px] h-[17px] shrink-0 fill-[currentColor]" />
+              <LpIcon name="phone" class="w-[18px] h-[18px] shrink-0 fill-[currentColor]" />
               Call Now
             </a>
           </div>
@@ -266,15 +292,14 @@
 </template>
 
 <script setup>
-import { lpBrandBtnSolid, lpBrandBtnOutline, lpHeadline, lpBrandTitle } from '~/utils/lp'
+import { lpBrandBtnSolid, lpHeadline, lpBrandTitle } from '~/utils/lp'
 
 // Brand-specific Google Ads landing page (/ppc/miele-repair, /ppc/viking-repair, ...).
 // All copy and images come from the `page` object: a Sanity document mapped by
-// utils/ppcCms.js, or a built-in page from data/ppc_brand_landing.js; the
-// header, reviews, lead form and the Call / Schedule handlers are shared with the
-// general landing pages (Lp/LandingPage.vue).
-// Type: Source Serif 4 (font-headline) for headlines and card labels, Montserrat for
-// buttons and small titles, Roboto for body copy. Cormorant stays in the logo only.
+// utils/ppcCms.js, or a built-in page from data/ppc_brand_landing.js; the header, lead
+// form, live Google rating and the Call / Schedule handlers are shared with the general
+// landing pages (Lp/LandingPage.vue). Montserrat for headlines, buttons and labels, Roboto
+// for body copy, rust accent.
 const props = defineProps({
   page: { type: Object, required: true },
 })
@@ -282,16 +307,40 @@ const props = defineProps({
 const { phone, menuOpen, callHint, onCall, activeNav, onNav, formFlash, onSchedule, onSubmitted } = useLpPage(props.page.key)
 const { rating, displayedReviews } = useLpReviews(props.page.rating)
 
-// Service cards show photos when every card has one, otherwise the line drawings.
-const photoCards = computed(() => props.page.services.items.every((s) => s.image))
+// An upright picture (one appliance) is shown whole on desktop; a wide photo fills the hero.
+const upright = computed(() => {
+  const { imageWidth: w, imageHeight: h } = props.page.hero
+  return w && h ? w / h < 1.2 : false
+})
 
-// "Brands" jumps to the band with the brand badge.
+// Dark gradient behind the white copy: top to bottom on phones, left to right on desktop.
+const OVERLAYS = {
+  standard:
+    'bg-gradient-to-b from-[#0B1620]/70 via-[#0B1620]/55 to-[#0B1620]/80 lg:bg-gradient-to-r lg:from-[#0B1620]/85 lg:via-[#0B1620]/45 lg:to-[#0B1620]/10',
+  strong:
+    'bg-gradient-to-b from-[#0B1620]/85 via-[#0B1620]/70 to-[#0B1620]/90 lg:bg-gradient-to-r lg:from-[#0B1620]/95 lg:via-[#0B1620]/65 lg:to-[#0B1620]/30',
+}
+const overlay = computed(() => OVERLAYS[props.page.hero.overlay] || OVERLAYS.standard)
+
+// "$99 Diagnostic" -> the price in rust, the rest in navy.
+const diagnosticTitle = computed(() => {
+  const m = (props.page.diagnostic.title || '').match(/^(\$\s?[\d,.]+)\s*(.*)$/)
+  return m ? { price: m[1], rest: m[2] } : { price: '', rest: props.page.diagnostic.title }
+})
+
+// Reviews strip: one quote at a time, with previous / next buttons.
+const reviewIndex = ref(0)
+const activeReview = computed(() => displayedReviews.value[reviewIndex.value % (displayedReviews.value.length || 1)])
+const moveReview = (dir) => {
+  const n = displayedReviews.value.length
+  if (n) reviewIndex.value = (reviewIndex.value + dir + n) % n
+}
+
 const navItems = [
   { label: 'Services', href: '#services' },
-  { label: 'Brands', href: '#brands' },
   { label: 'Why Us', href: '#why-us' },
-  { label: 'FAQ', href: '#faq' },
+  { label: 'Reviews', href: '#reviews' },
+  { label: 'FAQs', href: '#faq' },
   { label: 'Contact', href: '#contact' },
 ]
-
 </script>

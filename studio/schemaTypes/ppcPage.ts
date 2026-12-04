@@ -3,39 +3,39 @@ import {siteUrl} from '../project'
 
 // One Google Ads landing page at /ppc/<slug>, on the brand landing page template
 // (app/components/Lp/BrandLandingPage.vue in the website). Everything the template shows
-// is here; the lead form, reviews, header and phone number are shared by all pages.
+// is here; the header, phone number and live Google rating are shared by all pages.
 
-// Small icons the template can draw (app/components/Lp/Icon.vue).
+// Line icons the template can draw (app/components/Lp/Icon.vue).
 const ICONS = [
-  {title: 'Calendar', value: 'calendar'},
+  {title: 'Lightning bolt', value: 'bolt'},
+  {title: 'Check mark in a circle', value: 'checkCircle'},
+  {title: 'Award ribbon', value: 'award'},
+  {title: 'Map pin', value: 'pin'},
+  {title: 'People', value: 'users'},
   {title: 'Technician', value: 'technician'},
   {title: 'Shield', value: 'shield'},
-  {title: 'Price tag', value: 'tag'},
+  {title: 'Calendar', value: 'calendar'},
   {title: 'Clock', value: 'clock'},
-  {title: 'Lightning bolt', value: 'bolt'},
-  {title: 'Award', value: 'award'},
-  {title: 'Check mark', value: 'check'},
+  {title: 'Price tag', value: 'tag'},
+  {title: 'Wrench', value: 'tools'},
+  {title: 'Van', value: 'truck'},
   {title: 'Phone', value: 'phone'},
 ]
 
-// Line drawings a service card shows when not every card of the page has a picture
-// (app/components/Lp/ApplianceArt.vue).
-const DRAWINGS = [
+// Appliance icons for the service cards.
+const APPLIANCE_ICONS = [
   {title: 'Refrigerator', value: 'refrigerator'},
-  {title: 'Freezer', value: 'freezer'},
-  {title: 'Wine cooler', value: 'wine'},
+  {title: 'Freezer (snowflake)', value: 'freezer'},
+  {title: 'Wine', value: 'wine'},
   {title: 'Ice maker', value: 'icemaker'},
   {title: 'Range', value: 'range'},
-  {title: 'Range (Château style)', value: 'chateau'},
   {title: 'Oven', value: 'oven'},
   {title: 'Cooktop', value: 'cooktop'},
   {title: 'Range hood', value: 'hood'},
-  {title: 'Range hood (bell)', value: 'hoodBell'},
-  {title: 'Ventilation insert', value: 'ventInsert'},
   {title: 'Dishwasher', value: 'dishwasher'},
   {title: 'Washer', value: 'washer'},
   {title: 'Dryer', value: 'dryer'},
-  {title: 'Coffee system', value: 'coffee'},
+  {title: 'Coffee', value: 'coffee'},
 ]
 
 // Appliance types the booking system and Google Tag Manager receive with a lead.
@@ -47,14 +47,15 @@ const APPLIANCE_TYPES = [
 // URLs that already belong to other pages under /ppc/.
 const RESERVED_SLUGS = ['general', 'high-end', 'subzero', 'monogram-repair']
 
-const picture = (name: string, title: string, description: string, extra: object = {}) =>
-  defineField({
+const iconItem = (name: string, icons = ICONS) =>
+  defineArrayMember({
+    type: 'object',
     name,
-    title,
-    type: 'image',
-    description,
-    options: {hotspot: true},
-    ...extra,
+    fields: [
+      defineField({name: 'icon', title: 'Icon', type: 'string', options: {list: icons}, validation: (r) => r.required()}),
+      defineField({name: 'label', title: 'Label', type: 'string', validation: (r) => r.required()}),
+    ],
+    preview: {select: {title: 'label', subtitle: 'icon'}},
   })
 
 export const ppcPage = defineType({
@@ -63,11 +64,10 @@ export const ppcPage = defineType({
   type: 'document',
   groups: [
     {name: 'page', title: 'Page & SEO', default: true},
-    {name: 'hero', title: 'Hero'},
-    {name: 'trust', title: 'Trust bar'},
+    {name: 'hero', title: 'Hero & form'},
+    {name: 'trust', title: '$99 & Why us'},
     {name: 'services', title: 'Service cards'},
-    {name: 'diagnostic', title: '$99 band'},
-    {name: 'faq', title: 'Reviews & FAQ'},
+    {name: 'faq', title: 'FAQ'},
     {name: 'cta', title: 'Closing band'},
   ],
   fields: [
@@ -116,12 +116,13 @@ export const ppcPage = defineType({
       ],
     }),
 
-    // ---------- Hero ----------
+    // ---------- Hero & form ----------
     defineField({
       name: 'hero',
       title: 'Hero',
       type: 'object',
       group: 'hero',
+      description: 'White text over the photo, on a dark gradient.',
       fields: [
         defineField({name: 'eyebrow', title: 'Small line above the headline', type: 'string', validation: (r) => r.required()}),
         defineField({
@@ -131,77 +132,109 @@ export const ppcPage = defineType({
           description: 'The last two words always stay together on one line.',
           validation: (r) => r.required(),
         }),
-        defineField({name: 'lead', title: 'Bold opening sentence (optional)', type: 'string'}),
-        defineField({name: 'text', title: 'Text', type: 'text', rows: 3, validation: (r) => r.required()}),
-        picture(
-          'image',
-          'Picture',
-          'An upright picture of one appliance, about 1000×1240 px. Set the hotspot on the appliance: phones show a wide strip around it, tablets a tall column, desktops the whole picture.',
-          {validation: (r: any) => r.required()},
-        ),
+        defineField({name: 'text', title: 'Text', type: 'text', rows: 2, validation: (r) => r.required()}),
         defineField({
-          name: 'headlineWidth',
-          title: 'Headline width on desktop',
+          name: 'image',
+          title: 'Photo',
+          type: 'image',
+          description:
+            'Best: a wide kitchen photo, at least 1920×1080, with the appliance in the middle. An upright picture of one appliance also works: desktops show it whole between the text and the form. Set the hotspot on the appliance.',
+          options: {hotspot: true},
+          validation: (r) => r.required(),
+        }),
+        defineField({
+          name: 'overlay',
+          title: 'Darkening',
           type: 'string',
-          options: {
-            list: [
-              {title: 'Standard', value: 'standard'},
-              {title: 'Wide (for long brand names, e.g. "GE Monogram")', value: 'wide'},
-            ],
-            layout: 'radio',
-          },
+          description: 'Use "Strong" for bright photos, so the white text stays readable.',
+          options: {list: [{title: 'Standard', value: 'standard'}, {title: 'Strong', value: 'strong'}], layout: 'radio'},
           initialValue: 'standard',
         }),
         defineField({
-          name: 'desktopPosition',
-          title: 'Picture position on wide screens',
-          type: 'string',
-          description: 'Where the picture sits between the headline and the form on screens 1280 px and wider.',
-          options: {
-            list: [
-              {title: 'Standard', value: 'standard'},
-              {title: 'Further left (when the form would cover the appliance)', value: 'left'},
-            ],
-            layout: 'radio',
-          },
-          initialValue: 'standard',
+          name: 'features',
+          title: 'Feature points',
+          type: 'array',
+          description: 'Up to three short points with an icon, under the text.',
+          validation: (r) => r.max(3),
+          of: [iconItem('heroFeature')],
         }),
         defineField({
-          name: 'desktopFade',
-          title: 'Picture fade on wide screens',
-          type: 'string',
-          description: 'How early the right-hand side of the picture fades out under the form.',
-          options: {
-            list: [
-              {title: 'Early (hides more of the right-hand side)', value: 'early'},
-              {title: 'Standard', value: 'standard'},
-              {title: 'A little later than standard', value: 'late'},
-              {title: 'At the form edge', value: 'default'},
-            ],
-          },
-          initialValue: 'standard',
+          name: 'logos',
+          title: 'Brand logos',
+          type: 'array',
+          description: 'Shown under the feature points, separated by thin lines.',
+          validation: (r) => r.max(4),
+          of: [
+            defineArrayMember({
+              type: 'object',
+              name: 'brandLogo',
+              fields: [
+                defineField({name: 'image', title: 'Logo', type: 'image', description: 'PNG or WebP, ideally with a transparent background.', validation: (r) => r.required()}),
+                defineField({name: 'alt', title: 'Brand name', type: 'string', validation: (r) => r.required()}),
+                defineField({
+                  name: 'style',
+                  title: 'Show as',
+                  type: 'string',
+                  options: {
+                    list: [
+                      {title: 'As uploaded (logos with their own background)', value: 'original'},
+                      {title: 'White (dark logos on a transparent background)', value: 'white'},
+                      {title: 'On a small light panel', value: 'light'},
+                    ],
+                  },
+                  initialValue: 'white',
+                }),
+              ],
+              preview: {select: {title: 'alt', media: 'image'}},
+            }),
+          ],
         }),
       ],
     }),
-
-    // ---------- Trust bar ----------
     defineField({
-      name: 'trustPoints',
-      title: 'Trust points',
-      type: 'array',
+      name: 'form',
+      title: 'Form',
+      type: 'object',
+      group: 'hero',
+      description: 'The fields themselves (name, email, phone, appliance) are fixed; the appliance list comes from the service cards.',
+      fields: [
+        defineField({name: 'title', title: 'Heading', type: 'string', validation: (r) => r.required()}),
+        defineField({name: 'subtitle', title: 'Line under the heading', type: 'string', validation: (r) => r.required()}),
+        defineField({name: 'button', title: 'Button label', type: 'string', validation: (r) => r.required()}),
+      ],
+    }),
+
+    // ---------- $99 & Why us ----------
+    defineField({
+      name: 'diagnostic',
+      title: 'Diagnostic card',
+      type: 'object',
       group: 'trust',
-      description: 'Four short points in the beige band under the hero.',
-      validation: (r) => r.required().length(4),
-      of: [
-        defineArrayMember({
-          type: 'object',
-          name: 'trustPoint',
-          fields: [
-            defineField({name: 'icon', title: 'Icon', type: 'string', options: {list: ICONS}, validation: (r) => r.required()}),
-            defineField({name: 'title', title: 'Title', type: 'string', validation: (r) => r.required()}),
-            defineField({name: 'text', title: 'Text', type: 'string', validation: (r) => r.required()}),
-          ],
-          preview: {select: {title: 'title', subtitle: 'text'}},
+      description: 'The card overlapping the bottom of the hero.',
+      fields: [
+        defineField({
+          name: 'title',
+          title: 'Headline',
+          type: 'string',
+          description: 'A price at the start ("$99 Diagnostic") is shown in the accent colour.',
+          validation: (r) => r.required(),
+        }),
+        defineField({name: 'text', title: 'Text', type: 'text', rows: 2, validation: (r) => r.required()}),
+      ],
+    }),
+    defineField({
+      name: 'whyUs',
+      title: 'Why choose us',
+      type: 'object',
+      group: 'trust',
+      fields: [
+        defineField({name: 'title', title: 'Headline', type: 'string', validation: (r) => r.required()}),
+        defineField({
+          name: 'items',
+          title: 'Points',
+          type: 'array',
+          validation: (r) => r.required().length(4),
+          of: [iconItem('whyUsItem')],
         }),
       ],
     }),
@@ -218,14 +251,14 @@ export const ppcPage = defineType({
           name: 'columns',
           title: 'Cards per row on desktop',
           type: 'number',
-          options: {list: [{title: '4 (eight cards)', value: 4}, {title: '3 (six cards)', value: 3}], layout: 'radio'},
+          options: {list: [{title: '4', value: 4}, {title: '3', value: 3}], layout: 'radio'},
           initialValue: 4,
         }),
         defineField({
           name: 'items',
           title: 'Cards',
           type: 'array',
-          description: 'Each card is also an option of the form\'s "Appliance / Brand" list.',
+          description: 'Each card is also an option of the form\'s "Appliance Type" list.',
           validation: (r) => r.required().min(1),
           of: [
             defineArrayMember({
@@ -233,16 +266,19 @@ export const ppcPage = defineType({
               name: 'serviceCard',
               fields: [
                 defineField({name: 'label', title: 'Label', type: 'string', description: 'e.g. "Wolf Ranges"', validation: (r) => r.required()}),
-                picture(
-                  'image',
-                  'Picture',
-                  'A wide photo (2:1, at least 640×320), or a product shot on a transparent background (tick the box below). Cards show line drawings until every card of the page has a picture.',
-                ),
+                defineField({name: 'icon', title: 'Icon', type: 'string', options: {list: APPLIANCE_ICONS}, validation: (r) => r.required()}),
+                defineField({
+                  name: 'image',
+                  title: 'Picture',
+                  type: 'image',
+                  description: 'A photo (4:3, at least 800×600), or a product shot on a transparent background (tick the box below).',
+                  options: {hotspot: true},
+                }),
                 defineField({
                   name: 'cutout',
                   title: 'Product shot on a transparent background',
                   type: 'boolean',
-                  description: 'Shows the whole product on the beige panel instead of filling the card.',
+                  description: 'Shows the whole product on a dark panel instead of filling the card.',
                   initialValue: false,
                 }),
                 defineField({name: 'brand', title: 'Brand (sent with the lead)', type: 'string', validation: (r) => r.required()}),
@@ -253,20 +289,6 @@ export const ppcPage = defineType({
                   options: {list: APPLIANCE_TYPES},
                   validation: (r) => r.required(),
                 }),
-                defineField({
-                  name: 'drawing',
-                  title: 'Line drawing (when the cards show drawings)',
-                  type: 'string',
-                  options: {list: DRAWINGS},
-                  validation: (r) => r.required(),
-                }),
-                defineField({
-                  name: 'accent',
-                  title: 'Knob colour of the drawing (optional)',
-                  type: 'string',
-                  description: 'A hex colour such as #C2342D (Wolf red) or #B08D57 (brass).',
-                  validation: (r) => r.regex(/^#[0-9a-fA-F]{6}$/, {name: 'hex colour'}),
-                }),
               ],
               preview: {select: {title: 'label', subtitle: 'type', media: 'image'}},
             }),
@@ -275,42 +297,15 @@ export const ppcPage = defineType({
       ],
     }),
 
-    // ---------- $99 band ----------
-    defineField({
-      name: 'diagnostic',
-      title: '$99 diagnostic band',
-      type: 'object',
-      group: 'diagnostic',
-      fields: [
-        picture('image', 'Picture', 'A wide close-up of the brand badge on an appliance, about 1440×500. Set the hotspot on the badge.', {
-          validation: (r: any) => r.required(),
-        }),
-        defineField({name: 'imageAlt', title: 'Picture description (for screen readers)', type: 'string', validation: (r) => r.required()}),
-        defineField({name: 'title', title: 'Headline', type: 'string', validation: (r) => r.required()}),
-        defineField({name: 'highlight', title: 'Line with the check mark', type: 'string', validation: (r) => r.required()}),
-        defineField({name: 'text', title: 'Text', type: 'string', validation: (r) => r.required()}),
-      ],
-    }),
-
-    // ---------- Reviews & FAQ ----------
-    defineField({
-      name: 'reviewsIntro',
-      title: 'Line under "What Bay Area Customers Say"',
-      type: 'string',
-      group: 'faq',
-      description: 'The reviews themselves are the live Google reviews.',
-      validation: (r) => r.required(),
-    }),
+    // ---------- FAQ ----------
     defineField({
       name: 'faq',
       title: 'FAQ',
       type: 'object',
       group: 'faq',
       fields: [
-        defineField({name: 'eyebrow', title: 'Small label above the headline', type: 'string', validation: (r) => r.required()}),
         defineField({name: 'title', title: 'Headline', type: 'string', validation: (r) => r.required()}),
-        defineField({name: 'titleAccent', title: 'Headline ending, in brass italics', type: 'string'}),
-        defineField({name: 'intro', title: 'Intro line', type: 'string', validation: (r) => r.required()}),
+        defineField({name: 'intro', title: 'Intro line', type: 'string'}),
         defineField({
           name: 'items',
           title: 'Questions',
@@ -321,7 +316,6 @@ export const ppcPage = defineType({
               type: 'object',
               name: 'faqItem',
               fields: [
-                defineField({name: 'icon', title: 'Icon', type: 'string', options: {list: ICONS}, validation: (r) => r.required()}),
                 defineField({name: 'question', title: 'Question', type: 'string', validation: (r) => r.required()}),
                 defineField({name: 'answer', title: 'Answer', type: 'text', rows: 3, validation: (r) => r.required()}),
               ],
@@ -341,31 +335,46 @@ export const ppcPage = defineType({
       fields: [
         defineField({name: 'title', title: 'Headline', type: 'string', validation: (r) => r.required()}),
         defineField({name: 'text', title: 'Text', type: 'string', validation: (r) => r.required()}),
-        defineField({name: 'schedule', title: 'Schedule button label', type: 'string', validation: (r) => r.required()}),
-        picture('leftImage', 'Left picture (desktop)', 'Shown at the left end of the band on desktop, fading into the dark background.'),
-        picture('rightImage', 'Right picture (desktop)', 'Shown at the right end of the band on desktop. Set the hotspot on what should stay visible.'),
+        defineField({name: 'button', title: 'Button label', type: 'string', validation: (r) => r.required()}),
+        defineField({
+          name: 'image',
+          title: 'Background picture (optional)',
+          type: 'image',
+          description: 'Shown faintly behind the band. Without one, the band shows a drawing of hills.',
+          options: {hotspot: true},
+        }),
       ],
     }),
   ],
 
   // Starting content of a new page: the shared copy every brand page uses.
   initialValue: () => ({
-    trustPoints: [
-      {_type: 'trustPoint', icon: 'calendar', title: 'Same-Day Appointments', text: 'Fast, flexible scheduling across the Bay Area'},
-      {_type: 'trustPoint', icon: 'technician', title: 'Experienced Technicians', text: 'Skilled in appliance repair and diagnostics'},
-      {_type: 'trustPoint', icon: 'shield', title: '2-Year Warranty', text: 'Genuine parts. Lasting results. Extended warranty on all repairs.'},
-      {_type: 'trustPoint', icon: 'tag', title: 'Transparent Pricing', text: 'Clear, upfront pricing with no surprises.'},
-    ],
-    services: {columns: 4},
-    diagnostic: {
-      title: '$99 Diagnostic Visit',
-      highlight: 'Credited toward the repair',
-      text: 'Expert diagnostic and troubleshooting for your appliance issues.',
+    hero: {
+      eyebrow: 'Certified Appliance Repair',
+      overlay: 'standard',
+      features: [
+        {_type: 'heroFeature', icon: 'bolt', label: 'Same-Day Service'},
+        {_type: 'heroFeature', icon: 'checkCircle', label: 'Factory-Trained Technicians'},
+        {_type: 'heroFeature', icon: 'award', label: 'Repair Warranty'},
+      ],
     },
-    reviewsIntro: 'Trusted by homeowners across the Bay Area for expert service and lasting results.',
-    faq: {eyebrow: 'Common Questions', title: 'Frequently Asked', titleAccent: 'Questions'},
-    cta: {text: 'Get expert, local service from the Easy Fix Appliance Team. Same-day appointments available.'},
-    hero: {headlineWidth: 'standard', desktopPosition: 'standard', desktopFade: 'standard'},
+    form: {title: 'Schedule Your Repair', button: 'Book My Appointment'},
+    diagnostic: {title: '$99 Diagnostic'},
+    whyUs: {
+      title: 'Why Choose Easy Fix',
+      items: [
+        {_type: 'whyUsItem', icon: 'pin', label: 'Locally Owned & Operated'},
+        {_type: 'whyUsItem', icon: 'users', label: 'Experienced Technicians'},
+        {_type: 'whyUsItem', icon: 'shield', label: 'Warranty on Repairs'},
+        {_type: 'whyUsItem', icon: 'calendar', label: 'Flexible Scheduling'},
+      ],
+    },
+    services: {columns: 4},
+    faq: {title: 'Frequently Asked Questions'},
+    cta: {
+      text: 'Schedule your service today and get your appliance back to peak performance.',
+      button: 'Book My Appointment',
+    },
   }),
 
   preview: {

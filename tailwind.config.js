@@ -16,6 +16,12 @@ export default {
     },
     extend: {
       colors: {
+        // Accent of the brand landing pages (/ppc/<brand>-repair): buttons and icons.
+        rust: {
+          DEFAULT: '#B4471E',
+          dark: '#94391A',
+          light: '#E07A45',
+        },
         brass: {
           light: '#C9AD7F',
           DEFAULT: '#B08D57',

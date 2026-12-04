@@ -41,10 +41,10 @@
         </a>
         <button
           type="button"
-          class="flex items-center gap-1.5 md:gap-2 rounded-md bg-ink text-white px-2 md:px-5 h-10 md:h-11 transition-colors hover:bg-brass focus:outline-none focus-visible:ring-2 focus-visible:ring-brass focus-visible:ring-offset-2"
+          class="flex items-center gap-1.5 md:gap-2 rounded-md text-white px-2 md:px-5 h-10 md:h-11 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
           :class="brand
-            ? 'font-montserrat font-semibold text-[10px] min-[404px]:text-[10.5px] md:text-[13.5px] leading-[1.2]'
-            : 'font-display font-semibold text-[12px] min-[404px]:text-[13px] md:text-[17px] leading-[1.05]'"
+            ? 'bg-rust hover:bg-rust-dark focus-visible:ring-rust font-montserrat font-semibold text-[10px] min-[404px]:text-[10.5px] md:text-[13.5px] leading-[1.2]'
+            : 'bg-ink hover:bg-brass focus-visible:ring-brass font-display font-semibold text-[12px] min-[404px]:text-[13px] md:text-[17px] leading-[1.05]'"
           data-cta="lp-schedule"
           @click="$emit('schedule', 'header')"
         >
@@ -95,7 +95,7 @@ defineProps({
   navItems: { type: Array, required: true },
   activeNav: { type: String, default: '' },
   menuOpen: { type: Boolean, default: false },
-  // Brand landing pages: buttons in Montserrat instead of the display serif.
+  // Brand landing pages: buttons in Montserrat and the rust accent.
   brand: { type: Boolean, default: false },
 })
 defineEmits(['call', 'schedule', 'nav', 'update:menuOpen'])

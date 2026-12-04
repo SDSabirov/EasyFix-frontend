@@ -25,7 +25,7 @@ in Sanity are unavailable until it's back.
    npx sanity login
    ```
 4. **Import the current pages:** this builds `seed/ppc-pages.tar.gz` (the six pages and their
-   65 pictures) and imports it:
+   59 pictures) and imports it:
    ```sh
    npm run seed:import
    ```
@@ -46,16 +46,21 @@ in Sanity are unavailable until it's back.
 
 ## Editing
 
-- **Pictures:** after uploading, click the picture and drag the **hotspot** onto what must stay
-  visible. Phones show a wide strip around it, and tablets a tall column.
+- **Hero photo:**
+  - Best is a wide kitchen photo (at least 1920×1080) with the appliance in the middle.
+  - An upright picture of one appliance also works: desktops show it whole between the text and the form.
+  - Drag the **hotspot** onto the appliance: phones and tablets crop around it.
+  - Set *Darkening* to *Strong* for bright photos, so the white text stays readable.
+- **Brand logos:** upload PNG/WebP logos. Choose *White* for dark logos on a transparent
+  background, *As uploaded* for badge plates, and *On a small light panel* for logos that
+  don't work in white.
 - **Service cards:**
-  - Tick *Product shot on a transparent background* for cut-out product pictures.
-  - The cards switch from line drawings to pictures only when every card has a picture.
-  - Each card is also an option in the form's "Appliance / Brand" list.
+  - Use a 4:3 photo, or a product shot on a transparent background with *Product shot on a transparent background* ticked.
+  - Each card is also an option in the form's "Appliance Type" list.
   - *Brand* and *Appliance type* are sent with the lead.
 - **Lead tag:** tags the leads and Google Tag Manager events of the page. Keep it unchanged
   once ads run, or reports split.
 - **New page:** create a *PPC landing page* and fill in every tab. Its *URL* is the address
-  after `/ppc/`, and it is live as soon as it's published.
+  after `/ppc/`, and it is live within a minute of publishing.
 
 `npm run dev` runs the Studio locally at http://localhost:3333.
