@@ -13,11 +13,11 @@ in Sanity are unavailable until it's back.
 
 ## One-time setup
 
-1. **Create the project:** go to [sanity.io/manage](https://www.sanity.io/manage) and create a
-   project (the free plan is enough) with a dataset named `production`. Keep the dataset
-   **public**: the website reads it without a token, and drafts stay private.
-2. **Point the Studio at it:** copy `.env.example` to `.env` in this folder and set
-   `SANITY_STUDIO_PROJECT_ID`.
+1. **The project:** `8gy5jvd3` (dataset `production`), set in `project.ts`. Keep the dataset
+   **public** (sanity.io/manage → project → Datasets): the website reads it without a
+   token, and drafts stay private.
+2. **Don't run `npm create sanity`:** this folder already is the Studio, with the page schema
+   and the import of the six pages.
 3. **Install and log in:**
    ```sh
    cd studio
