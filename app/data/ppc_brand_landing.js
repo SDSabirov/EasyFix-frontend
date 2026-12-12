@@ -34,7 +34,8 @@ const logo = (name, alt, style = 'original') => ({
 // Hero: white copy over the photo (see Lp/BrandLandingPage.vue). `image` is either a wide
 // kitchen photo, which fills the hero, or an upright picture of one appliance (taller than
 // wide), shown whole on desktop; `focus` is its CSS object-position (where phones and
-// tablets centre the crop). `overlay: 'strong'` darkens bright photos more.
+// tablets centre the crop). `overlay`: 'standard', 'light' (darker photos) or 'strong'
+// (bright photos).
 const FEATURES = [
   { icon: 'bolt', label: 'Same-Day Service' },
   { icon: 'checkCircle', label: 'Factory-Trained Technicians' },
@@ -64,6 +65,7 @@ const form = (appliance) => ({
 const diagnostic = (appliance) => ({
   title: '$99 Diagnostic',
   text: `We'll inspect your ${appliance} appliance, identify the issue, and provide a clear repair recommendation. The $99 is credited toward the repair.`,
+  button: 'Schedule My Repair',
 })
 
 // "Why Choose Easy Fix": the same four points on every page.

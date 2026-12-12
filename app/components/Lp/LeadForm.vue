@@ -180,6 +180,7 @@
         <p class="text-center leading-snug" :class="compact ? 'text-[10.5px] text-gray-500' : 'text-[10px] text-gray-400'">
           By submitting, you agree to be contacted by Easy Fix Appliance by phone or text about your request.
           Msg &amp; data rates may apply. Reply STOP to opt out.
+          See our <button type="button" class="underline underline-offset-2 hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-rust rounded" @click="showPrivacy">Privacy Policy</button>.
         </p>
       </form>
     </template>
@@ -286,6 +287,7 @@ const sent = reactive({ firstName: '' })
 const thanksEl = ref(null)
 
 const { get: getAttribution } = useLeadAttribution()
+const { show: showPrivacy } = useLpPrivacy()
 
 // GoHighLevel's external tracking turns every DOM 'submit' event on a form into
 // a CRM contact, even when our validation then rejects it (empty/false leads).

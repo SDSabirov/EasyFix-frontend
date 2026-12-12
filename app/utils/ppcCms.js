@@ -69,7 +69,7 @@ export const ppcPageFromSanity = (doc, cfg) => {
       imageWidth: heroPic?.width,
       imageHeight: heroPic?.height,
       imageStyle: style(heroPic),
-      overlay: hero.overlay === 'strong' ? 'strong' : 'standard',
+      overlay: ['light', 'strong'].includes(hero.overlay) ? hero.overlay : 'standard',
       features: (hero.features || []).map((f) => ({ icon: f.icon || 'checkCircle', label: f.label || '' })),
       logos: (hero.logos || [])
         .map((l) => {
@@ -86,6 +86,7 @@ export const ppcPageFromSanity = (doc, cfg) => {
     diagnostic: {
       title: doc.diagnostic?.title || '',
       text: doc.diagnostic?.text || '',
+      button: doc.diagnostic?.button || 'Schedule My Repair',
     },
     whyUs: {
       title: doc.whyUs?.title || '',

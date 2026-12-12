@@ -79,7 +79,7 @@ const docs = PAGES.map(([exportName, slug, title]) => {
       logos: p.hero.logos.map((l) => ({_type: 'brandLogo', _key: key(), image: image(l.src), alt: l.alt, style: l.style})),
     },
     form: {title: p.form.title, subtitle: p.form.subtitle, button: p.form.button},
-    diagnostic: {title: p.diagnostic.title, text: p.diagnostic.text},
+    diagnostic: {title: p.diagnostic.title, text: p.diagnostic.text, button: p.diagnostic.button},
     whyUs: {
       title: p.whyUs.title,
       items: p.whyUs.items.map((w) => ({_type: 'whyUsItem', _key: key(), icon: w.icon, label: w.label})),

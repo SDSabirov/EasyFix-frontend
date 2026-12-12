@@ -49,7 +49,7 @@
           @click="$emit('schedule', 'header')"
         >
           <LpIcon name="calendar" class="hidden min-[404px]:block w-4 h-4 md:w-5 md:h-5 shrink-0" />
-          <span class="text-left md:whitespace-nowrap">Schedule<br class="md:hidden" /> Service</span>
+          <span class="text-left md:whitespace-nowrap">Schedule<br class="md:hidden" /> Repair</span>
         </button>
         <button
           type="button"
@@ -79,7 +79,7 @@
           <LpIcon name="phone" class="w-4 h-4 fill-primary" /> Call Now
         </a>
         <button type="button" :class="brand ? [lpBrandBtnSolid, 'h-12 text-sm'] : [lpBtnSolid, 'h-12 text-base']" data-cta="lp-schedule" @click="$emit('schedule', 'menu')">
-          <LpIcon name="calendar" class="w-4 h-4" /> Schedule
+          <LpIcon name="calendar" class="w-4 h-4" /> Schedule Repair
         </button>
       </div>
     </nav>

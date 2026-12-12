@@ -146,8 +146,15 @@ export const ppcPage = defineType({
           name: 'overlay',
           title: 'Darkening',
           type: 'string',
-          description: 'Use "Strong" for bright photos, so the white text stays readable.',
-          options: {list: [{title: 'Standard', value: 'standard'}, {title: 'Strong', value: 'strong'}], layout: 'radio'},
+          description: 'Use "Light" for darker photos and "Strong" for bright ones, so the white text stays readable.',
+          options: {
+            list: [
+              {title: 'Light', value: 'light'},
+              {title: 'Standard', value: 'standard'},
+              {title: 'Strong', value: 'strong'},
+            ],
+            layout: 'radio',
+          },
           initialValue: 'standard',
         }),
         defineField({
@@ -220,6 +227,13 @@ export const ppcPage = defineType({
           validation: (r) => r.required(),
         }),
         defineField({name: 'text', title: 'Text', type: 'text', rows: 2, validation: (r) => r.required()}),
+        defineField({
+          name: 'button',
+          title: 'Button label',
+          type: 'string',
+          description: 'The button scrolls to the form.',
+          initialValue: 'Schedule My Repair',
+        }),
       ],
     }),
     defineField({
@@ -359,7 +373,7 @@ export const ppcPage = defineType({
       ],
     },
     form: {title: 'Schedule Your Repair', button: 'Book My Appointment'},
-    diagnostic: {title: '$99 Diagnostic'},
+    diagnostic: {title: '$99 Diagnostic', button: 'Schedule My Repair'},
     whyUs: {
       title: 'Why Choose Easy Fix',
       items: [

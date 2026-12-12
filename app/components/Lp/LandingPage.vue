@@ -180,7 +180,11 @@
               <span class="max-w-[5.5rem] lg:max-w-none">{{ c }}</span>
             </li>
           </ul>
-          <div class="hidden xl:flex relative ml-auto self-stretch -my-5 -mr-7 w-[30%] items-center justify-center" aria-hidden="true">
+          <button type="button" :class="[btnSolid, 'hidden lg:inline-flex shrink-0 ml-auto 2xl:ml-4 h-12 px-6 text-lg whitespace-nowrap']" data-cta="lp-schedule" @click="onSchedule('diagnostic')">
+            <LpIcon name="calendar" class="w-5 h-5" /> Schedule My Repair
+          </button>
+          <!-- Decorative; only where there is room beside the Schedule button. -->
+          <div class="hidden 2xl:flex relative ml-auto self-stretch -my-5 -mr-7 w-[26%] items-center justify-center" aria-hidden="true">
             <img :src="accentImage" alt="" width="640" height="504" loading="lazy" decoding="async" class="absolute inset-0 w-full h-full object-cover opacity-30" />
             <div class="absolute inset-0 bg-gradient-to-r from-[#F6F2EB] via-[#F6F2EB]/60 to-transparent"></div>
             <p class="relative font-['Allura'] text-primary text-[2.3rem] leading-[0.95] -rotate-6 select-none">
@@ -188,6 +192,9 @@
             </p>
           </div>
         </div>
+        <button type="button" :class="[btnSolid, 'lg:hidden mt-2 w-full h-12 text-base']" data-cta="lp-schedule" @click="onSchedule('diagnostic')">
+          <LpIcon name="calendar" class="w-5 h-5" /> Schedule My Repair
+        </button>
       </section>
 
       <!-- ============ Reviews ============ -->
@@ -260,7 +267,9 @@
     </main>
 
     <footer class="bg-ink lg:bg-white text-center py-3 text-[10px] text-white/50 lg:text-gray-400 lg:border-t lg:border-primary/5">
-      © {{ year }} Easy Fix Appliance · Licensed &amp; Insured · Bay Area, California
+      © {{ year }} Easy Fix Appliance · Licensed &amp; Insured · Bay Area, California ·
+      <button type="button" class="py-2 -my-2 underline underline-offset-2 hover:text-white lg:hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-brass rounded" data-cta="lp-privacy" @click="showPrivacy">Privacy Policy</button>
+      <LpPrivacy />
     </footer>
 
     <LpCallToast :phone="phone" :hint="callHint" />
@@ -280,6 +289,7 @@ const props = defineProps({
 })
 
 const { phone, menuOpen, callHint, onCall, activeNav, onNav, formFlash, onSchedule } = useLpPage(props.variant.key)
+const { show: showPrivacy } = useLpPrivacy()
 const { rating, displayedReviews } = useLpReviews()
 
 const navItems = [

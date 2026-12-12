@@ -135,6 +135,15 @@
             </h2>
           </div>
           <p class="text-[14px] lg:text-[15.5px] leading-relaxed text-primary/80 text-balance"><LpText :text="page.diagnostic.text" /></p>
+          <button
+            type="button"
+            :class="[lpBrandBtnSolid, 'shrink-0 sm:ml-auto min-h-[48px] px-6 text-[14.5px] whitespace-nowrap']"
+            data-cta="lp-schedule"
+            @click="onSchedule('diagnostic')"
+          >
+            <LpText :text="page.diagnostic.button || 'Schedule My Repair'" />
+            <LpIcon name="arrow" class="w-4 h-4" />
+          </button>
         </div>
       </section>
 
@@ -287,6 +296,7 @@
       </section>
     </main>
 
+    <LpFooter />
     <LpCallToast :phone="phone" :hint="callHint" />
   </div>
 </template>
@@ -314,8 +324,11 @@ const upright = computed(() => {
 })
 
 // Dark gradient behind the white copy: top to bottom on phones, left to right on desktop.
+// 'light' for darker photos, 'strong' for bright ones.
 // Darker in the middle on tablets and small laptops, where the copy covers more of the photo.
 const OVERLAYS = {
+  light:
+    'bg-gradient-to-b from-[#0B1620]/55 via-[#0B1620]/40 sm:via-[#0B1620]/55 to-[#0B1620]/75 lg:bg-gradient-to-r lg:from-[#0B1620]/80 lg:via-[#0B1620]/50 xl:via-[#0B1620]/35 lg:to-transparent',
   standard:
     'bg-gradient-to-b from-[#0B1620]/70 via-[#0B1620]/55 sm:via-[#0B1620]/70 to-[#0B1620]/80 lg:bg-gradient-to-r lg:from-[#0B1620]/90 lg:via-[#0B1620]/70 xl:via-[#0B1620]/60 lg:to-[#0B1620]/10',
   strong:
