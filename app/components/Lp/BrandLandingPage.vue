@@ -20,7 +20,8 @@
       <section class="relative overflow-hidden bg-[#0E1C27] text-white">
         <div v-if="page.hero.image" class="absolute inset-x-0 top-0 h-[31rem] sm:h-[29rem] lg:inset-y-0 lg:h-auto" aria-hidden="true">
           <template v-if="upright">
-            <img
+            <LpPicture
+              :sources="page.hero.imageSources"
               :src="page.hero.image"
               alt=""
               :width="page.hero.imageWidth"
@@ -30,7 +31,8 @@
               class="hidden lg:block absolute inset-0 w-full h-full object-cover blur-2xl scale-110"
               :style="page.hero.imageStyle"
             />
-            <img
+            <LpPicture
+              :sources="page.hero.imageSources"
               :src="page.hero.image"
               alt=""
               :width="page.hero.imageWidth"
@@ -42,7 +44,8 @@
               :style="page.hero.imageStyle"
             />
           </template>
-          <img
+          <LpPicture
+            :sources="page.hero.imageSources"
             v-else
             :src="page.hero.image"
             alt=""
@@ -82,7 +85,8 @@
               <li v-for="(l, i) in page.hero.logos" :key="l.src" class="flex items-center gap-5">
                 <span v-if="i > 0" class="h-7 w-px bg-white/40" aria-hidden="true"></span>
                 <span :class="l.style === 'light' && 'rounded bg-white/95 px-2 py-1'">
-                  <img
+                  <LpPicture
+                    :sources="l.sources"
                     :src="l.src"
                     :alt="l.alt"
                     :width="l.width"
@@ -207,7 +211,8 @@
             class="relative overflow-hidden rounded-xl aspect-[4/3] shadow-[0_6px_18px_rgba(10,35,51,0.12)]"
             :class="s.cutout || !s.image ? 'bg-[radial-gradient(circle_at_50%_35%,#5B6B78,#22313D_75%)]' : 'bg-[#22313D]'"
           >
-            <img
+            <LpPicture
+              :sources="s.imageSources"
               v-if="s.image"
               :src="s.image"
               alt=""
@@ -248,7 +253,8 @@
 
       <!-- ============ Closing band ============ -->
       <section id="contact" class="scroll-mt-20 relative overflow-hidden bg-[#13283A] text-white" aria-labelledby="lp-final-cta">
-        <img
+        <LpPicture
+          :sources="page.cta.imageSources"
           v-if="page.cta.image"
           :src="page.cta.image"
           alt=""
@@ -315,6 +321,20 @@ const props = defineProps({
 })
 
 const { phone, menuOpen, callHint, onCall, activeNav, onNav, formFlash, onSchedule, onSubmitted } = useLpPage(props.page.key)
+
+// The hero picture is the page's largest element: start downloading it with the HTML
+// instead of after the scripts (browsers that don't take WebP skip the hint and load the
+// fallback). Its server is connected to early too.
+const heroPreload = props.page.hero.imageSources?.[0]?.srcset || props.page.hero.image
+useHead({
+  link: [
+    // At the top of <head>, before the inlined stylesheet (~110 KB): unhead weighs a
+    // preconnect 20, styles 60 and preloads 70 ('critical' only subtracts 8), so the preload
+    // gets an explicit weight right after the preconnect.
+    ...(heroPreload?.startsWith('https://cdn.sanity.io') ? [{ rel: 'preconnect', href: 'https://cdn.sanity.io', tagPriority: 'critical' }] : []),
+    ...(heroPreload ? [{ rel: 'preload', as: 'image', type: 'image/webp', href: heroPreload, fetchpriority: 'high', key: 'lp-hero', tagPriority: 21 }] : []),
+  ],
+})
 const { rating, displayedReviews } = useLpReviews(props.page.rating)
 
 // An upright picture (one appliance) is shown whole on desktop; a wide photo fills the hero.

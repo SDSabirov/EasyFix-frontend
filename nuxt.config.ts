@@ -53,6 +53,17 @@ export default defineNuxtConfig({
   },
 
   modules: ["@nuxtjs/seo", "@nuxt/fonts"],
+  hooks: {
+    // No <link rel="prefetch"> for Flowbite: the main site imports it right after start-up
+    // anyway (plugins/flowbite.client.js), and on the Google Ads landing pages, which don't
+    // use it, the prefetch downloaded ~130 KB during page load.
+    "build:manifest": (manifest) => {
+      const flowbite = Object.keys(manifest).filter((key) => key.includes("node_modules/flowbite/"))
+      for (const entry of Object.values(manifest)) {
+        if (entry.dynamicImports) entry.dynamicImports = entry.dynamicImports.filter((key) => !flowbite.includes(key))
+      }
+    },
+  },
 
   // @nuxt/fonts self-hosts and generates metric-matched fallback fonts,
   // which removes the font-swap layout shift (CLS) the previous module caused.

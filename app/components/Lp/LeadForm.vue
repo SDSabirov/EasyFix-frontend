@@ -350,6 +350,9 @@ const submit = async () => {
       // For Google Ads enhanced conversions (configure the user-provided-data variable in GTM).
       enhanced_conversion_data: { email: form.email.toLowerCase(), phone_number: `+1${phoneDigits}` },
     })
+    // GA4's recommended lead event, for the GA4 tag in GTM: pushed only here, after the
+    // booking API accepted the lead (not on the button click, nor on a failed request).
+    trackEvent('generate_lead')
     emit('submitted')
   } catch (error) {
     console.error(error)

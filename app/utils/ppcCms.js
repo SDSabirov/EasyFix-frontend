@@ -9,9 +9,13 @@ const keepLastWordsTogether = (s) => s.replace(/ (?=\S+$)/, ' ')
 
 // ---------- Images ----------
 // An image field is { asset: { _ref: 'image-<id>-<w>x<h>-<ext>' }, crop?, hotspot? }.
-// Returns the CDN URL (cropped, at most `width` × `height` px, WebP/AVIF where supported,
-// transparency kept), its size after cropping, and the hotspot as an object-position.
-export const sanityImage = (img, cfg, { width = 1000, height } = {}) => {
+// Returns the CDN URLs (cropped, at most `width` × `height` px), its size after cropping,
+// and the hotspot as an object-position. `sources` is the <source type="image/webp"> of a
+// <picture> (Lp/Picture.vue): Sanity's auto=format sends AVIF or WebP to browsers that take
+// them. `src` is the <img> fallback for the rest, in `fallback` format: 'jpg' for photos,
+// 'png' for pictures with transparency. Without it, auto=format sends those browsers the
+// original format, e.g. a 3 MB PNG upload as a 3 MB PNG.
+export const sanityImage = (img, cfg, { width = 1000, height, fallback = 'jpg' } = {}) => {
   const ref = img?.asset?._ref
   const m = ref && ref.match(/^image-([a-f0-9]+)-(\d+)x(\d+)-(\w+)$/)
   if (!m) return null
@@ -28,7 +32,6 @@ export const sanityImage = (img, cfg, { width = 1000, height } = {}) => {
   params.set('w', String(Math.min(width, cw)))
   if (height) params.set('h', String(height))
   params.set('fit', 'max')
-  params.set('auto', 'format')
   params.set('q', '82')
   // Hotspot relative to the cropped picture, as CSS percentages.
   let position
@@ -39,8 +42,10 @@ export const sanityImage = (img, cfg, { width = 1000, height } = {}) => {
     position = `${pct(fx)} ${pct(fy)}`
   }
   const scale = Math.min(1, width / cw, height ? height / ch : 1)
+  const base = `${cfg.cdnHost}/images/${cfg.projectId}/${cfg.dataset}/${id}-${w0}x${h0}.${ext}?${params}`
   return {
-    src: `${cfg.cdnHost}/images/${cfg.projectId}/${cfg.dataset}/${id}-${w0}x${h0}.${ext}?${params}`,
+    src: `${base}&fm=${fallback}`,
+    sources: [{ type: 'image/webp', srcset: `${base}&auto=format` }],
     width: Math.round(cw * scale),
     height: Math.round(ch * scale),
     position,
@@ -66,6 +71,7 @@ export const ppcPageFromSanity = (doc, cfg) => {
       title: keepLastWordsTogether(hero.title || ''),
       text: hero.text || '',
       image: heroPic?.src,
+      imageSources: heroPic?.sources,
       imageWidth: heroPic?.width,
       imageHeight: heroPic?.height,
       imageStyle: style(heroPic),
@@ -73,8 +79,8 @@ export const ppcPageFromSanity = (doc, cfg) => {
       features: (hero.features || []).map((f) => ({ icon: f.icon || 'checkCircle', label: f.label || '' })),
       logos: (hero.logos || [])
         .map((l) => {
-          const pic = sanityImage(l.image, cfg, { width: 480, height: 120 })
-          return pic && { src: pic.src, width: pic.width, height: pic.height, alt: l.alt || '', style: l.style || 'original' }
+          const pic = sanityImage(l.image, cfg, { width: 480, height: 120, fallback: 'png' })
+          return pic && { src: pic.src, sources: pic.sources, width: pic.width, height: pic.height, alt: l.alt || '', style: l.style || 'original' }
         })
         .filter(Boolean),
     },
@@ -96,11 +102,12 @@ export const ppcPageFromSanity = (doc, cfg) => {
       title: doc.services?.title || '',
       columns: doc.services?.columns === 3 ? 3 : undefined,
       items: (doc.services?.items || []).map((s) => {
-        const pic = sanityImage(s.image, cfg, s.cutout ? { width: 640, height: 520 } : { width: 800 })
+        const pic = sanityImage(s.image, cfg, s.cutout ? { width: 640, height: 520, fallback: 'png' } : { width: 800 })
         return {
           label: s.label || '',
           icon: s.icon || 'oven',
           image: pic?.src,
+          imageSources: pic?.sources,
           imageStyle: s.cutout ? undefined : style(pic),
           cutout: !!s.cutout,
           brand: s.brand || '',
@@ -118,6 +125,7 @@ export const ppcPageFromSanity = (doc, cfg) => {
       text: doc.cta?.text || '',
       button: doc.cta?.button || 'Book My Appointment',
       image: ctaPic?.src,
+      imageSources: ctaPic?.sources,
       imageStyle: style(ctaPic),
     },
   }
